@@ -1,0 +1,44 @@
+# ──────────────────────────────────────────────────────────────────────────
+# Tempus — ambiente local
+#
+# Sobe apenas o banco de dados (PostgreSQL) em container, com volume
+# persistente e porta mapeada para o host.
+#
+# Backend e frontend rodam NATIVOS (node/npm), não em container, porque:
+#   - o backend usa `nodemon` e o frontend usa o dev-server do CRA, ambos com
+#     hot-reload — containerizá-los em dev só adiciona overhead de bind mount
+#     e rebuild de imagem sem ganho real;
+#   - evita duplicar node_modules entre host e container;
+#   - o Dockerfile da raiz já cobre o cenário de build de produção do backend,
+#     caso seja necessário gerar uma imagem para deploy.
+#
+# Uso:
+#   docker compose up -d        # sobe o banco
+#   docker compose down         # desliga (mantém os dados no volume)
+#   docker compose down -v      # desliga e APAGA os dados (reset total)
+# ──────────────────────────────────────────────────────────────────────────
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: tempus_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tempus
+      POSTGRES_PASSWORD: tempus
+      POSTGRES_DB: tempus
+    ports:
+      # Host 5434 -> container 5432. Usamos 5434 no host para não colidir com
+      # um PostgreSQL local (nativo ou outro container) que já possa estar
+      # ocupando a porta padrão 5432 na máquina.
+      - "5434:5432"
+    volumes:
+      - tempus_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tempus -d tempus"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  tempus_db_data:
