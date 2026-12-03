@@ -1,8 +1,9 @@
 # ──────────────────────────────────────────────────────────────────────────
 # Tempus — ambiente local
 #
-# Sobe apenas o banco de dados (PostgreSQL) em container, com volume
-# persistente e porta mapeada para o host.
+# Sobe o banco de dados (PostgreSQL) e as duas calculadoras da Reforma
+# Tributária (Receita Federal, código vendorizado em Calculadoras/) em
+# container, com volume persistente e portas mapeadas para o host.
 #
 # Backend e frontend rodam NATIVOS (node/npm), não em container, porque:
 #   - o backend usa `nodemon` e o frontend usa o dev-server do CRA, ambos com
@@ -13,7 +14,8 @@
 #     caso seja necessário gerar uma imagem para deploy.
 #
 # Uso:
-#   docker compose up -d        # sobe o banco
+#   docker compose up -d --build   # sobe o banco e as calculadoras (build das imagens)
+#   docker compose up -d           # sobe só o que já tem imagem (ou só o banco: `up -d db`)
 #   docker compose down         # desliga (mantém os dados no volume)
 #   docker compose down -v      # desliga e APAGA os dados (reset total)
 # ──────────────────────────────────────────────────────────────────────────
@@ -39,6 +41,30 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # ── Calculadoras da Reforma Tributária (CBS/IBS/IS) ───────────────────────
+  # Código de terceiros da Receita Federal vendorizado em Calculadoras/.
+  # Cada imagem gera o próprio banco SQLite (Flyway) durante o build, então
+  # não há dependência entre os dois serviços nem do serviço "db".
+  calculadora-regime-regular:
+    build: ./Calculadoras/regime-regular
+    container_name: tempus_calc_regime_regular
+    ports:
+      - "8080:8080"   # API (context-path /api)
+      - "9101:9101"   # actuator: /health, /metrics
+    networks:
+      - default
+    restart: unless-stopped
+
+  calculadora-simples-nacional:
+    build: ./Calculadoras/simples-nacional
+    container_name: tempus_calc_simples_nacional
+    ports:
+      - "8082:8082"   # API (context-path /api)
+      - "9103:9103"   # actuator: /health, /metrics
+    networks:
+      - default
+    restart: unless-stopped
 
 volumes:
   tempus_db_data:

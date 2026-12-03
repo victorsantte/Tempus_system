@@ -1,0 +1,8 @@
+.git/
+target/
+calculadora/
+docs/
+*.log
+.DS_Store
+.idea/
+.vscode/

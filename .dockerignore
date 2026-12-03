@@ -4,6 +4,9 @@
 # Frontend source (not needed by the backend image)
 Frontend/
 
+# Calculadoras da Receita Federal (build próprio, em Calculadoras/*/Dockerfile)
+Calculadoras/
+
 # Environment files (injected at runtime, never baked into the image)
 **/.env
 **/.env.*
