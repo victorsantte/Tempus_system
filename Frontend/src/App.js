@@ -7,6 +7,7 @@ import Dashboard from './pages/Dashboard';
 import Clientes from './pages/Clientes';
 import Filiais from './pages/Filiais';
 import Obrigacoes from './pages/Obrigacoes';
+import Calculadora from './pages/Calculadora';
 import Admin from './pages/Admin';
 import './App.css';
 
@@ -35,6 +36,7 @@ function AppRoutes() {
       <Route path="/clientes"  element={<RotaProtegida><Clientes /></RotaProtegida>} />
       <Route path="/filiais"   element={<RotaProtegida><Filiais /></RotaProtegida>} />
       <Route path="/obrigacoes" element={<RotaProtegida><Obrigacoes /></RotaProtegida>} />
+      <Route path="/calculadora" element={<RotaProtegida><Calculadora /></RotaProtegida>} />
       <Route path="/admin"     element={<RotaAdmin><Admin /></RotaAdmin>} />
 
       <Route path="*" element={<Navigate to={usuario ? '/dashboard' : '/login'} replace />} />

@@ -6,6 +6,7 @@ const navLinks = [
   { to: '/clientes', label: 'CLIENTES' },
   { to: '/filiais', label: 'FILIAIS' },
   { to: '/obrigacoes', label: 'OBRIGAÇÕES' },
+  { to: '/calculadora', label: 'CALCULADORA RTC' },
 ];
 
 export default function Layout({ children }) {
