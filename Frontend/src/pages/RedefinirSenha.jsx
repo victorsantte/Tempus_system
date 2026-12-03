@@ -29,7 +29,7 @@ export default function RedefinirSenha() {
       {/* Esquerda: tiles */}
       <div className="w-1/2 bg-[#f0ece4] flex flex-wrap content-center justify-center gap-4 p-12">
         {TILES.map((t) => (
-          <div key={t} className="bg-[#e5e0d8] rounded-xl flex items-center justify-center text-sm font-light text-gray-500 tracking-widest"
+          <div key={t} className="bg-[#e5e0d8] rounded-xl flex items-center justify-center text-sm font-light text-gray-700 tracking-widest"
             style={{ width: t.length > 3 ? 140 : 110, height: t.length > 3 ? 100 : 90 }}>
             {t}
           </div>
@@ -78,7 +78,7 @@ export default function RedefinirSenha() {
                 {loading ? 'Enviando...' : 'REDEFINIR SENHA'}
               </button>
 
-              <Link to="/login" className="text-sm text-gray-400 hover:text-gray-700 flex items-center gap-1">
+              <Link to="/login" className="text-sm text-gray-600 hover:text-gray-800 flex items-center gap-1">
                 ← Voltar ao login
               </Link>
             </form>
