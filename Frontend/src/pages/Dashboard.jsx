@@ -19,7 +19,7 @@ function StatCard({ label, value, color }) {
   return (
     <div className="bg-white rounded-xl p-6 flex items-start justify-between shadow-sm">
       <div>
-        <p className="text-xs text-gray-400 uppercase tracking-widest mb-2">{label}</p>
+        <p className="text-xs text-gray-600 uppercase tracking-widest mb-2">{label}</p>
         <p className="text-4xl font-light text-gray-900">{value ?? '—'}</p>
       </div>
       <div className={`w-10 h-10 rounded-lg opacity-50 ${color}`} />
@@ -31,7 +31,7 @@ function StatCard({ label, value, color }) {
 function CustomTick({ x, y, payload }) {
   return (
     <g transform={`translate(${x},${y})`}>
-      <text x={0} y={0} dy={12} textAnchor="middle" fill="#9ca3af" fontSize={10}>
+      <text x={0} y={0} dy={12} textAnchor="middle" fill="#4b5563" fontSize={10}>
         {payload.value}
       </text>
     </g>
@@ -53,7 +53,7 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64 text-gray-400 text-sm">
+      <div className="flex items-center justify-center h-64 text-gray-600 text-sm">
         Carregando dashboard…
       </div>
     );
@@ -82,18 +82,18 @@ export default function Dashboard() {
             <h3 className="font-semibold text-gray-800">Fila de Foco (Prazos Urgentes)</h3>
             <button
               onClick={() => navigate('/obrigacoes')}
-              className="text-xs text-gray-400 hover:text-gray-700 uppercase tracking-wider transition"
+              className="text-xs text-gray-600 hover:text-gray-700 uppercase tracking-wider transition"
             >
               Ver todos →
             </button>
           </div>
 
           {!filaDeFoco?.length ? (
-            <p className="text-sm text-gray-400 py-4">Nenhuma obrigação pendente no momento.</p>
+            <p className="text-sm text-gray-600 py-4">Nenhuma obrigação pendente no momento.</p>
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-xs text-gray-400 uppercase tracking-wider border-b border-gray-100">
+                <tr className="text-xs text-gray-600 uppercase tracking-wider border-b border-gray-100">
                   <th className="text-left pb-2 font-medium">Obrigação</th>
                   <th className="text-left pb-2 font-medium">Cliente</th>
                   <th className="text-left pb-2 font-medium">Prazo</th>
@@ -174,7 +174,7 @@ export default function Dashboard() {
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <p className="text-sm text-gray-400">Sem dados para exibir.</p>
+            <p className="text-sm text-gray-600">Sem dados para exibir.</p>
           )}
 
           {/* Colour legend */}
