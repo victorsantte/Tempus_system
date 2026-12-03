@@ -29,6 +29,7 @@ app.use('/api/obrigacoes', require('./src/routes/obrigacoes'));
 app.use('/api/admin',      require('./src/routes/admin'));
 app.use('/api/dashboard',  require('./src/routes/dashboard'));
 app.use('/api/relatorios', require('./src/routes/relatorios'));
+app.use('/api/simulador', require('./src/routes/simulador'));
 
 // ── 404 fallback ─────────────────────────────────────────────────────────────
 app.use((req, res) => {
