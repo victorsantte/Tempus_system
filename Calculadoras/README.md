@@ -4,6 +4,12 @@ Código de terceiros incorporado ("vendorizado") ao repositório Tempus, sem
 submódulo git e sem histórico próprio: o conteúdo foi clonado e a pasta `.git`
 de cada repositório foi removida.
 
+> ⚠️ O arquivo `docs/exemplos.md` do repositório `simples-nacional` contém
+> conteúdo duplicado do repositório `regime-regular` (endpoint e porta
+> incorretos). O endpoint real e testado é
+> `POST /api/calculadora/observabilidade/simples-nacional` na porta 8082.
+> Ver payload de exemplo validado em 2026-12-03 no histórico do projeto.
+
 ## Origem e autoria
 
 | Pasta | Repositório original | Licença |

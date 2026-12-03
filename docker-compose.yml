@@ -50,7 +50,7 @@ services:
     build: ./Calculadoras/regime-regular
     container_name: tempus_calc_regime_regular
     ports:
-      - "8080:8080"   # API (context-path /api)
+      - "18080:8080"  # API (context-path /api) — 18080 no host para não conflitar com outra app local; dentro da rede Docker segue 8080
       - "9101:9101"   # actuator: /health, /metrics
     networks:
       - default
