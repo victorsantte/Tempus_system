@@ -42,7 +42,7 @@ function TabelaObrigacoes({ obrigacoes }) {
   return (
     <table className="w-full text-sm">
       <thead>
-        <tr className="text-xs text-gray-400 uppercase tracking-wider border-b border-gray-100">
+        <tr className="text-xs text-gray-600 uppercase tracking-wider border-b border-gray-100">
           <th className="text-left py-3 px-5 font-medium">Descrição</th>
           <th className="text-left py-3 px-5 font-medium">Prazo</th>
           <th className="text-left py-3 px-5 font-medium">Status</th>
@@ -50,7 +50,7 @@ function TabelaObrigacoes({ obrigacoes }) {
       </thead>
       <tbody>
         {obrigacoes.length === 0 ? (
-          <tr><td colSpan={3} className="text-center py-8 text-gray-400 text-sm">Nenhuma obrigação no período.</td></tr>
+          <tr><td colSpan={3} className="text-center py-8 text-gray-600 text-sm">Nenhuma obrigação no período.</td></tr>
         ) : (
           obrigacoes.map((o) => (
             <tr key={o.id} className="border-b border-gray-50 last:border-0 hover:bg-gray-50/50 transition">
@@ -70,7 +70,7 @@ function CardResumo({ titulo, subtitulo, porStatus, obrigacoes }) {
     <div className="bg-white rounded-xl shadow-sm mb-6">
       <div className="p-5 border-b border-gray-100">
         <h3 className="font-serif text-lg text-gray-900">{titulo}</h3>
-        {subtitulo && <p className="text-xs text-gray-400 mt-0.5">{subtitulo}</p>}
+        {subtitulo && <p className="text-xs text-gray-600 mt-0.5">{subtitulo}</p>}
         <MiniCards porStatus={porStatus} />
       </div>
       {obrigacoes && <TabelaObrigacoes obrigacoes={obrigacoes} />}
@@ -147,7 +147,7 @@ export default function Relatorios() {
       <div className="flex items-start justify-between mb-6">
         <div>
           <h2 className="text-2xl font-serif text-gray-900">Relatórios</h2>
-          <p className="text-sm text-gray-500 mt-1">Acompanhe as obrigações fiscais por cliente e período, com exportação em PDF e planilha.</p>
+          <p className="text-sm text-gray-600 mt-1">Acompanhe as obrigações fiscais por cliente e período, com exportação em PDF e planilha.</p>
         </div>
       </div>
 
@@ -228,7 +228,7 @@ export default function Relatorios() {
           <svg className="w-8 h-8 text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h10a2 2 0 012 2v14a2 2 0 01-2 2z" />
           </svg>
-          <p className="text-sm text-gray-400">Selecione um cliente e um período para gerar o relatório.</p>
+          <p className="text-sm text-gray-600">Selecione um cliente e um período para gerar o relatório.</p>
         </div>
       )}
 
@@ -264,7 +264,7 @@ export default function Relatorios() {
                     >
                       <span>
                         <span className="font-serif text-lg text-gray-900">{f.filial.apelido || f.filial.nome}</span>
-                        <span className="text-xs text-gray-400 ml-3">{f.totalObrigacoes} obrigação(ões)</span>
+                        <span className="text-xs text-gray-600 ml-3">{f.totalObrigacoes} obrigação(ões)</span>
                       </span>
                       <svg
                         className={`w-4 h-4 shrink-0 text-gray-400 transition-transform ${aberta ? 'rotate-180' : ''}`}

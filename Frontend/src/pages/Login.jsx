@@ -64,7 +64,7 @@ export default function Login() {
           <h2 className="text-2xl font-normal text-gray-800 mb-1 tracking-tight">
             Bem-vindo!
           </h2>
-          <p className="text-sm text-gray-400 mb-8 leading-relaxed">
+          <p className="text-sm text-gray-600 mb-8 leading-relaxed">
             Insira suas credenciais para acessar o sistema.
           </p>
 
@@ -118,7 +118,7 @@ export default function Login() {
             <div className="mb-7 mt-2">
               <Link
                 to="/redefinir-senha"
-                className="text-xs text-gray-400 hover:text-gray-600 transition-colors"
+                className="text-xs text-gray-600 hover:text-gray-900 transition-colors"
                 style={{ letterSpacing: '0.01em' }}
               >
                 Esqueci minha senha
@@ -137,7 +137,7 @@ export default function Login() {
 
           {/* Footer */}
           <div className="mt-10 pt-6 border-t border-gray-100">
-            <p className="text-xs text-gray-300 text-center" style={{ letterSpacing: '0.02em' }}>
+            <p className="text-xs text-gray-500 text-center" style={{ letterSpacing: '0.02em' }}>
               © 2024 Tempus Tecnologia. Acesso restrito.
             </p>
           </div>
