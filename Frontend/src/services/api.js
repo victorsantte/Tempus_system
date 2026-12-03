@@ -93,6 +93,72 @@ export const api = {
   gerarTemplate: (clienteId) =>
     request('/api/obrigacoes/gerar-template', { method: 'POST', body: JSON.stringify({ cliente_id: clienteId }) }),
 
+  // ── Relatórios ─────────────────────────────────────────────────────────
+  getRelatorioClientes: () => request('/api/relatorios/clientes'),
+
+  getRelatorio: (idCliente, params = {}) =>
+    request(`/api/relatorios/${idCliente}?` + new URLSearchParams(params)),
+
+  /**
+   * Baixa o PDF do relatório. Diferente das outras chamadas, esta função
+   * NÃO usa o helper request() (que espera JSON) — ela busca o blob
+   * diretamente e dispara o download no navegador.
+   */
+  baixarRelatorioPDF: async (idCliente, params = {}) => {
+    const token = getToken();
+    const query = new URLSearchParams(params);
+    const res = await fetch(`${BASE_URL}/api/relatorios/${idCliente}/pdf?${query}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || 'Erro ao gerar PDF.');
+    }
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = res.headers.get('Content-Disposition')?.match(/filename="(.+)"/)?.[1] || 'relatorio.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  },
+
+  /**
+   * Baixa a planilha .xlsx do relatório. Mesma lógica de blob/download
+   * da função acima, mas para o endpoint de planilha.
+   */
+  baixarRelatorioPlanilha: async (idCliente, params = {}) => {
+    const token = getToken();
+    const query = new URLSearchParams(params);
+    const res = await fetch(`${BASE_URL}/api/relatorios/${idCliente}/planilha?${query}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || 'Erro ao gerar planilha.');
+    }
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = res.headers.get('Content-Disposition')?.match(/filename="(.+)"/)?.[1] || 'relatorio.xlsx';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  },
+
+  // ── Simulador RTC (IBS/CBS/IS) ────────────────────────────────────────
+  getSimuladorClientes: () => request('/api/simulador/clientes'),
+
+  calcularRTC: (idCliente, payload) =>
+    request('/api/simulador/calcular', {
+      method: 'POST',
+      body: JSON.stringify({ idCliente, payload }),
+    }),
+
   // ── Admin / Usuários ───────────────────────────────────────────────────────
   getUsuarios:      ()         => request('/api/admin/usuarios'),
   criarUsuario:     (data)     => request('/api/admin/usuarios',      { method: 'POST', body: JSON.stringify(data) }),
