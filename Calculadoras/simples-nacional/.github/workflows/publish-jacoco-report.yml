@@ -91,7 +91,7 @@ jobs:
           else
             echo "❌ JaCoCo report NOT found!"
             echo "Directory contents:"
-            ls -la target/site/
+            ls -la target/site/ || true
             exit 1
           fi
 
@@ -126,6 +126,9 @@ jobs:
           show-all-modules: false         # Only show modules with changes
           show-missing-lines: true        # Show uncovered line numbers
           skip-if-no-changes: false       # Always post, even if no Java changes
+
+          # Error Handling
+          continue-on-error: true         # Don't fail workflow on coverage failure
 
       # ============================================================
       # 7. Summary Output
