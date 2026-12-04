@@ -9,7 +9,7 @@ router.use(autenticar);
 router.get('/stats', async (req, res) => {
   try {
     const hoje = new Date();
-    hoje.setHours(0, 0, 0, 0);
+    hoje.setUTCHours(0, 0, 0, 0);
 
     const [emAndamento, pendentes, concluidas, atrasadasExplicitas, atrasadasImplicitas] = await Promise.all([
       prisma.obrigacao.count({ where: { status: 'em_andamento' } }),
