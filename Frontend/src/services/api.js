@@ -5,6 +5,14 @@ export function getToken() {
   return localStorage.getItem('tempus_token');
 }
 
+// ── Erro de rede (servidor fora do ar, CORS, DNS) ────────────────────────────
+function erroDeRede() {
+  const err = new Error('Não foi possível conectar ao servidor. Verifique sua conexão ou tente novamente mais tarde.');
+  err.status = 0;
+  err.code   = 'NETWORK_ERROR';
+  return err;
+}
+
 // ── Core request helper ──────────────────────────────────────────────────────
 async function request(path, options = {}) {
   const token = getToken();
@@ -15,11 +23,7 @@ async function request(path, options = {}) {
   try {
     res = await fetch(`${BASE_URL}${path}`, { ...options, headers });
   } catch {
-    // Network-level failure: backend offline, CORS preflight blocked, or DNS error
-    const err = new Error('Não foi possível conectar ao servidor. Verifique sua conexão ou tente novamente mais tarde.');
-    err.status = 0;
-    err.code   = 'NETWORK_ERROR';
-    throw err;
+    throw erroDeRede();
   }
 
   const data = await res.json().catch(() => ({}));
@@ -109,7 +113,7 @@ export const api = {
     const query = new URLSearchParams(params);
     const res = await fetch(`${BASE_URL}/api/relatorios/${idCliente}/pdf?${query}`, {
       headers: { Authorization: `Bearer ${token}` },
-    });
+    }).catch(() => { throw erroDeRede(); });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
       throw new Error(data.error || 'Erro ao gerar PDF.');
@@ -134,7 +138,7 @@ export const api = {
     const query = new URLSearchParams(params);
     const res = await fetch(`${BASE_URL}/api/relatorios/${idCliente}/planilha?${query}`, {
       headers: { Authorization: `Bearer ${token}` },
-    });
+    }).catch(() => { throw erroDeRede(); });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
       throw new Error(data.error || 'Erro ao gerar planilha.');
