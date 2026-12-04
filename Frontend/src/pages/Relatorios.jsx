@@ -16,7 +16,10 @@ const STATUS_MINI = {
 
 function formatarPrazo(d) {
   if (!d) return '—';
-  return new Date(d).toLocaleDateString('pt-BR', { timeZone: 'America/Recife' });
+  const dt = new Date(d);
+  const dia = String(dt.getUTCDate()).padStart(2, '0');
+  const mes = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  return `${dia}/${mes}/${dt.getUTCFullYear()}`;
 }
 
 function MiniCards({ porStatus }) {

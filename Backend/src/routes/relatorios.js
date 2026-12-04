@@ -80,9 +80,15 @@ function contarPorStatus(grupo) {
 
 const FUSO = 'America/Recife';
 
-/** Datas do banco são timestamps; exibe no fuso de Brasília (America/Recife). */
+/**
+ * Prazo é data de calendário, gravada à meia-noite UTC: lê os componentes UTC
+ * direto, sem conversão de fuso, para o dia gravado não ser deslocado.
+ */
 function formatarData(d) {
-  return new Date(d).toLocaleDateString('pt-BR', { timeZone: FUSO });
+  const dt = new Date(d);
+  const dia = String(dt.getUTCDate()).padStart(2, '0');
+  const mes = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  return `${dia}/${mes}/${dt.getUTCFullYear()}`;
 }
 
 /** Data sem horário (YYYY-MM-DD): não passa por fuso, para não deslocar o dia. */
