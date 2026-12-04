@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import Logo from '../components/shared/Logo';
 import './login.css';
 
 // Bento tiles with their explicit CSS grid class
@@ -39,12 +40,27 @@ export default function Login() {
         className="hidden md:flex w-1/2 items-center justify-center p-12"
         style={{ background: '#EDE8E2' }}
       >
-        <div className="bento-grid">
-          {TILES.map((name) => (
-            <div key={name} className={`bento-tile tile-${name}`}>
-              {name}
+        <div className="relative w-full max-w-[340px]">
+          <div className="bento-grid">
+            {TILES.map((name) => (
+              <div key={name} className={`bento-tile tile-${name}`}>
+                {name}
+              </div>
+            ))}
+          </div>
+
+          {/* Decorative floating card — static data, no API */}
+          <div className="absolute -right-4 -bottom-10 w-52 rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-lg">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-[11px] font-semibold tracking-[0.14em] text-gray-500">
+                DAS
+              </span>
+              <span className="text-xs text-gray-600">Vence em 5 dias</span>
             </div>
-          ))}
+            <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-gray-100">
+              <div className="h-full w-2/3 rounded-full bg-status-pendente" />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -53,11 +69,8 @@ export default function Login() {
         <div className="w-full max-w-sm">
 
           {/* Brand */}
-          <h1
-            className="mb-6 text-gray-900 select-none"
-            style={{ fontFamily: 'Georgia, Cambria, serif', fontSize: '56px', fontWeight: 400, lineHeight: 1.1 }}
-          >
-            Tempus
+          <h1 className="mb-6 select-none">
+            <Logo variant="full" size={40} />
           </h1>
 
           {/* Heading */}
