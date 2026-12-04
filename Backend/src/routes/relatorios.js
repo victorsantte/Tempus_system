@@ -78,11 +78,17 @@ function contarPorStatus(grupo) {
   return porStatus;
 }
 
-/** Datas do banco são timestamps; formata em UTC para não deslocar o dia pelo fuso local. */
+const FUSO = 'America/Recife';
+
+/** Datas do banco são timestamps; exibe no fuso de Brasília (America/Recife). */
 function formatarData(d) {
-  const dia = String(d.getUTCDate()).padStart(2, '0');
-  const mes = String(d.getUTCMonth() + 1).padStart(2, '0');
-  return `${dia}/${mes}/${d.getUTCFullYear()}`;
+  return new Date(d).toLocaleDateString('pt-BR', { timeZone: FUSO });
+}
+
+/** Data sem horário (YYYY-MM-DD): não passa por fuso, para não deslocar o dia. */
+function formatarDataISO(valor) {
+  const [ano, mes, dia] = String(valor).split('-');
+  return `${dia}/${mes}/${ano}`;
 }
 
 function slugNome(nome) {
@@ -270,8 +276,8 @@ function gerarPdf(doc, relatorio) {
   doc.font('Helvetica').fontSize(10).fillColor('#374151');
   doc.text(`CNPJ: ${cliente.cnpj}`);
   if (cliente.regime_tributario) doc.text(`Regime tributário: ${cliente.regime_tributario}`);
-  doc.text(`Período: ${formatarData(parseData(periodo.dataInicio))} a ${formatarData(parseData(periodo.dataFim))}`);
-  doc.text(`Emitido em: ${formatarData(new Date())}`);
+  doc.text(`Período: ${formatarDataISO(periodo.dataInicio)} a ${formatarDataISO(periodo.dataFim)}`);
+  doc.text(`Emitido em: ${new Date().toLocaleString('pt-BR', { timeZone: FUSO, dateStyle: 'short', timeStyle: 'short' })}`);
   doc.fillColor('#000000');
   doc.moveDown(1.5);
 
