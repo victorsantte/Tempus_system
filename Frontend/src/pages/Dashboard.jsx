@@ -104,7 +104,7 @@ export default function Dashboard() {
                 {filaDeFoco.map((o) => {
                   const prazo    = new Date(o.prazo);
                   const hoje     = new Date();
-                  hoje.setHours(0, 0, 0, 0);
+                  hoje.setUTCHours(0, 0, 0, 0);
                   const atrasada = prazo < hoje && o.status === 'pendente';
 
                   return (
