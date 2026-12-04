@@ -42,6 +42,24 @@ services:
       timeout: 5s
       retries: 10
 
+  # ── Frontend (produção) ───────────────────────────────────────────────────
+  # Opcional: em dev o frontend segue rodando nativo (npm start). Este serviço
+  # serve o build do CRA via Nginx com fallback de SPA, para rodar/validar o
+  # caminho de produção localmente:
+  #   docker compose --profile prod up -d frontend
+  #   http://localhost:3002/dashboard  (deep link abre direto, sem 404)
+  frontend:
+    profiles: ["prod"]
+    build:
+      context: .
+      dockerfile: Frontend/Dockerfile
+      args:
+        REACT_APP_API_URL: http://localhost:3333
+    container_name: tempus_frontend
+    ports:
+      - "3002:80"   # host 3002 -> nginx 80 (3001 fica com o dev server do CRA)
+    restart: unless-stopped
+
   # ── Calculadoras da Reforma Tributária (CBS/IBS/IS) ───────────────────────
   # Código de terceiros da Receita Federal vendorizado em Calculadoras/.
   # Cada imagem gera o próprio banco SQLite (Flyway) durante o build, então
