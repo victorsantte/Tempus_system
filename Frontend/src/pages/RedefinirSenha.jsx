@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
-import Logo from '../components/shared/Logo';
 import BentoFiscal from '../components/shared/BentoFiscal';
 
 export default function RedefinirSenha() {
@@ -31,8 +30,11 @@ export default function RedefinirSenha() {
 
       {/* Direita: formulário */}
       <div className="w-full md:w-1/2 flex flex-col justify-center px-8 md:px-20 bg-white">
-        <h1 className="mb-6 select-none">
-          <Logo variant="full" size={40} />
+        <h1
+          className="mb-6 text-gray-900 select-none"
+          style={{ fontFamily: 'Georgia, Cambria, serif', fontSize: '56px', fontWeight: 400, lineHeight: 1.1 }}
+        >
+          Tempus
         </h1>
 
         {enviado ? (

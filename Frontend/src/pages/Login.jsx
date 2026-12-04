@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import Logo from '../components/shared/Logo';
 import BentoFiscal from '../components/shared/BentoFiscal';
 import './login.css';
 
@@ -38,8 +37,11 @@ export default function Login() {
         <div className="w-full max-w-sm">
 
           {/* Brand */}
-          <h1 className="mb-6 select-none">
-            <Logo variant="full" size={40} />
+          <h1
+            className="mb-6 text-gray-900 select-none"
+            style={{ fontFamily: 'Georgia, Cambria, serif', fontSize: '56px', fontWeight: 400, lineHeight: 1.1 }}
+          >
+            Tempus
           </h1>
 
           {/* Heading */}
