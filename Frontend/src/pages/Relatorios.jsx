@@ -87,6 +87,7 @@ export default function Relatorios() {
 
   const [gerando, setGerando]           = useState(false);
   const [resultado, setResultado]       = useState(null);
+  const [paramsGerados, setParamsGerados] = useState(null);
   const [filialAberta, setFilialAberta] = useState(null);
 
   const [pdfLoading, setPdfLoading]           = useState(false);
@@ -118,8 +119,10 @@ export default function Relatorios() {
     setGerando(true);
     setResultado(null);
     try {
-      const data = await api.getRelatorio(idCliente, params());
+      const filtros = params();
+      const data = await api.getRelatorio(idCliente, filtros);
       setResultado(data);
+      setParamsGerados({ idCliente, filtros });
       setFilialAberta(null);
     } catch (err) {
       showToast(err.message || 'Erro ao gerar relatório.', 'error');
@@ -129,9 +132,10 @@ export default function Relatorios() {
   };
 
   const baixar = async (fn, setLoading, nome) => {
+    if (!paramsGerados) return;
     setLoading(true);
     try {
-      await fn(idCliente, params());
+      await fn(paramsGerados.idCliente, paramsGerados.filtros);
       showToast('Download iniciado', 'success');
     } catch (err) {
       showToast(err.message || `Erro ao exportar ${nome}.`, 'error');
