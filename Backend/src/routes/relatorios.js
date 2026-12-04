@@ -70,14 +70,6 @@ function lerPeriodo(req, res) {
   };
 }
 
-function contarPorStatus(grupo) {
-  const porStatus = zerarPorStatus();
-  grupo.forEach((g) => {
-    if (g.status in porStatus) porStatus[g.status] = g._count.id;
-  });
-  return porStatus;
-}
-
 const FUSO = 'America/Recife';
 
 /**
@@ -89,6 +81,29 @@ function formatarData(d) {
   const dia = String(dt.getUTCDate()).padStart(2, '0');
   const mes = String(dt.getUTCMonth() + 1).padStart(2, '0');
   return `${dia}/${mes}/${dt.getUTCFullYear()}`;
+}
+
+/**
+ * Replica a regra do Dashboard (Frontend/src/pages/Dashboard.jsx:105-108):
+ * prazo anterior à meia-noite de hoje e status gravado 'pendente' → 'atrasada'.
+ * Em UTC puro, coerente com a data de calendário gravada em "prazo".
+ */
+function derivarStatus(lista) {
+  const hojeUTC = new Date();
+  hojeUTC.setUTCHours(0, 0, 0, 0);
+  return lista.map((o) => (
+    new Date(o.prazo) < hojeUTC && o.status === 'pendente'
+      ? { ...o, status: 'atrasada' }
+      : o
+  ));
+}
+
+function contarPorStatusLista(lista) {
+  const porStatus = zerarPorStatus();
+  lista.forEach((o) => {
+    if (o.status in porStatus) porStatus[o.status] += 1;
+  });
+  return porStatus;
 }
 
 /** Data sem horário (YYYY-MM-DD): não passa por fuso, para não deslocar o dia. */
@@ -124,22 +139,15 @@ async function montarRelatorio(idCliente, periodo) {
   const filtroPrazo = { gte: periodo.inicio, lte: periodo.fim };
   const whereMatriz = { id_cliente: idCliente, id_filial: null, prazo: filtroPrazo };
 
-  const [obrigacoesMatriz, grupoMatriz] = await Promise.all([
-    prisma.obrigacao.findMany({
-      where: whereMatriz,
-      select: { id: true, descricao: true, prazo: true, status: true },
-      orderBy: { prazo: 'asc' },
-    }),
-    prisma.obrigacao.groupBy({
-      by: ['status'],
-      where: whereMatriz,
-      _count: { id: true },
-    }),
-  ]);
+  const obrigacoesMatriz = derivarStatus(await prisma.obrigacao.findMany({
+    where: whereMatriz,
+    select: { id: true, descricao: true, prazo: true, status: true },
+    orderBy: { prazo: 'asc' },
+  }));
 
   const matriz = {
     totalObrigacoes: obrigacoesMatriz.length,
-    porStatus: contarPorStatus(grupoMatriz),
+    porStatus: contarPorStatusLista(obrigacoesMatriz),
     obrigacoes: obrigacoesMatriz,
   };
 
@@ -162,30 +170,18 @@ async function montarRelatorio(idCliente, periodo) {
     if (idsFiliais.length > 0) {
       const whereFiliais = { id_filial: { in: idsFiliais }, prazo: filtroPrazo };
 
-      const [obrigacoesFiliais, grupoFiliais] = await Promise.all([
-        prisma.obrigacao.findMany({
-          where: whereFiliais,
-          select: { id: true, descricao: true, prazo: true, status: true, id_filial: true },
-          orderBy: { prazo: 'asc' },
-        }),
-        prisma.obrigacao.groupBy({
-          by: ['id_filial', 'status'],
-          where: whereFiliais,
-          _count: { id: true },
-        }),
-      ]);
+      const obrigacoesFiliais = await prisma.obrigacao.findMany({
+        where: whereFiliais,
+        select: { id: true, descricao: true, prazo: true, status: true, id_filial: true },
+        orderBy: { prazo: 'asc' },
+      });
 
       listaFiliais.forEach((filial) => {
-        const doFilial = obrigacoesFiliais
-          .filter((o) => o.id_filial === filial.id)
+        const doFilial = derivarStatus(obrigacoesFiliais
+          .filter((o) => o.id_filial === filial.id))
           .map(({ id_filial, ...resto }) => resto);
 
-        const porStatus = zerarPorStatus();
-        grupoFiliais
-          .filter((g) => g.id_filial === filial.id)
-          .forEach((g) => {
-            if (g.status in porStatus) porStatus[g.status] = g._count.id;
-          });
+        const porStatus = contarPorStatusLista(doFilial);
 
         filiais.push({
           filial,
