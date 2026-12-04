@@ -7,6 +7,11 @@ const app = express();
 
 app.use(express.json());
 
+app.use((req, _res, next) => {
+  if (req.body === undefined) req.body = {};
+  next();
+});
+
 app.use(cors({
   origin: [
     'https://tempus-system.vercel.app',
