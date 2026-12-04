@@ -1,17 +1,46 @@
 /* ── Illustrated auth panel ─────────────────────────────────────────────────── */
 
+/* Permanent Marker — OFL 1.1 (Google Fonts), self-hosted in src/assets/fonts.
+   Used only for the decorative "Tempus" wordmark inside the left panel. */
+@font-face {
+  font-family: 'Permanent Marker';
+  src: url('../../assets/fonts/permanent-marker-latin-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+
 /* Left panel background — unchanged from the previous panel */
 .painel-ilustrado {
   background: #EDE8E2;
 }
 
-/* Loose, asymmetric arrangement of the fineline figures */
+/* Loose composition: the wordmark is the centre, the figures frame it */
 .painel-figuras {
   position: relative;
   width: 100%;
-  max-width: 400px;
+  max-width: 420px;
   aspect-ratio: 1 / 1;
   color: #111110;
+  container-type: inline-size;
+}
+
+/* Hand-drawn wordmark — decorative, aria-hidden in the markup */
+.painel-marca {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-3deg);
+  margin: 0;
+  font-family: 'Permanent Marker', 'Comic Sans MS', cursive;
+  font-size: clamp(40px, 22cqw, 92px);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: currentColor;
 }
 
 .painel-figuras svg {
@@ -20,36 +49,40 @@
   overflow: visible;
 }
 
-.painel-figuras svg:nth-child(1) {
-  width: 42%;
-  top: 2%;
-  left: 1%;
-  transform: rotate(-6deg);
-}
-
-.painel-figuras svg:nth-child(2) {
-  width: 31%;
-  top: 13%;
-  right: 4%;
-  transform: rotate(7deg);
-}
-
-.painel-figuras svg:nth-child(3) {
-  width: 35%;
-  bottom: 9%;
-  left: 8%;
-  transform: rotate(4deg);
-}
-
-.painel-figuras svg:nth-child(4) {
-  width: 34%;
-  bottom: 2%;
-  right: 2%;
+/* Calculator — top left */
+.painel-figuras svg:nth-of-type(1) {
+  width: 27%;
+  top: 0;
+  left: 0;
   transform: rotate(-8deg);
+}
+
+/* Clock — top right */
+.painel-figuras svg:nth-of-type(2) {
+  width: 23%;
+  top: 7%;
+  right: 1%;
+  transform: rotate(9deg);
+}
+
+/* Documents — bottom left */
+.painel-figuras svg:nth-of-type(3) {
+  width: 24%;
+  bottom: 2%;
+  left: 4%;
+  transform: rotate(6deg);
+}
+
+/* Chart — bottom right */
+.painel-figuras svg:nth-of-type(4) {
+  width: 25%;
+  bottom: 0;
+  right: 3%;
+  transform: rotate(-10deg);
 }
 
 @media (min-width: 1280px) {
   .painel-figuras {
-    max-width: 440px;
+    max-width: 460px;
   }
 }

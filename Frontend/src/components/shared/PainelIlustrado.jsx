@@ -84,8 +84,10 @@ function Grafico() {
 
 export default function PainelIlustrado() {
   return (
-    <div className="painel-ilustrado hidden md:flex w-1/2 items-center justify-center p-12">
+    <div className="painel-ilustrado hidden md:flex w-1/2 items-center justify-center p-8 xl:p-12">
       <div className="painel-figuras" role="presentation">
+        {/* Decorative wordmark: the page's real heading is the <h1> in the form */}
+        <p className="painel-marca" aria-hidden="true">Tempus</p>
         <Calculadora />
         <Relogio />
         <Documentos />
