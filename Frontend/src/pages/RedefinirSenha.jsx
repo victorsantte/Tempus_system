@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
-import BentoFiscal from '../components/shared/BentoFiscal';
+import PainelIlustrado from '../components/shared/PainelIlustrado';
 
 export default function RedefinirSenha() {
   const [email, setEmail] = useState('');
@@ -26,7 +26,7 @@ export default function RedefinirSenha() {
   return (
     <div className="min-h-screen flex">
       {/* Esquerda: mesmo painel bento do login */}
-      <BentoFiscal />
+      <PainelIlustrado />
 
       {/* Direita: formulário */}
       <div className="w-full md:w-1/2 flex flex-col justify-center px-8 md:px-20 bg-white">

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import BentoFiscal from '../components/shared/BentoFiscal';
+import PainelIlustrado from '../components/shared/PainelIlustrado';
 import './login.css';
 
 export default function Login() {
@@ -30,7 +30,7 @@ export default function Login() {
     <div className="min-h-screen flex">
 
       {/* ── Left panel — warm background + bento tiles ───────────────────── */}
-      <BentoFiscal />
+      <PainelIlustrado />
 
       {/* ── Right panel — clean white form ───────────────────────────────── */}
       <div className="w-full md:w-1/2 flex flex-col justify-center items-center px-8 md:px-20 bg-white">

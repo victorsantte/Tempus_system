@@ -1,0 +1,55 @@
+/* ── Illustrated auth panel ─────────────────────────────────────────────────── */
+
+/* Left panel background — unchanged from the previous panel */
+.painel-ilustrado {
+  background: #EDE8E2;
+}
+
+/* Loose, asymmetric arrangement of the fineline figures */
+.painel-figuras {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  aspect-ratio: 1 / 1;
+  color: #111110;
+}
+
+.painel-figuras svg {
+  position: absolute;
+  height: auto;
+  overflow: visible;
+}
+
+.painel-figuras svg:nth-child(1) {
+  width: 42%;
+  top: 2%;
+  left: 1%;
+  transform: rotate(-6deg);
+}
+
+.painel-figuras svg:nth-child(2) {
+  width: 31%;
+  top: 13%;
+  right: 4%;
+  transform: rotate(7deg);
+}
+
+.painel-figuras svg:nth-child(3) {
+  width: 35%;
+  bottom: 9%;
+  left: 8%;
+  transform: rotate(4deg);
+}
+
+.painel-figuras svg:nth-child(4) {
+  width: 34%;
+  bottom: 2%;
+  right: 2%;
+  transform: rotate(-8deg);
+}
+
+@media (min-width: 1280px) {
+  .painel-figuras {
+    max-width: 440px;
+  }
+}
