@@ -50,7 +50,7 @@ export default function Login() {
           </div>
 
           {/* Decorative floating card — static data, no API */}
-          <div className="absolute -right-4 -bottom-10 w-52 rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-lg">
+          <div className="relative z-10 mt-3 -mr-6 ml-auto w-52 rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-lg">
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-[11px] font-semibold tracking-[0.14em] text-gray-500">
                 DAS

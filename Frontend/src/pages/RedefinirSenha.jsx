@@ -27,7 +27,7 @@ export default function RedefinirSenha() {
   return (
     <div className="min-h-screen flex">
       {/* Esquerda: tiles */}
-      <div className="w-1/2 bg-[#f0ece4] flex flex-wrap content-center justify-center gap-4 p-12">
+      <div className="hidden md:flex w-1/2 bg-[#f0ece4] flex-wrap content-center justify-center gap-4 p-12">
         {TILES.map((t) => (
           <div key={t} className="bg-[#e5e0d8] rounded-xl flex items-center justify-center text-sm font-light text-gray-700 tracking-widest"
             style={{ width: t.length > 3 ? 140 : 110, height: t.length > 3 ? 100 : 90 }}>
@@ -37,7 +37,7 @@ export default function RedefinirSenha() {
       </div>
 
       {/* Direita: formulário */}
-      <div className="w-1/2 flex flex-col justify-center px-20 bg-white">
+      <div className="w-full md:w-1/2 flex flex-col justify-center px-8 md:px-20 bg-white">
         <p className="text-sm font-semibold tracking-wider text-gray-500 mb-16">Tempus</p>
 
         {enviado ? (
