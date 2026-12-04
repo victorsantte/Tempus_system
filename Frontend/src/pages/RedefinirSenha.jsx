@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
-
-const TILES = ['PIS', 'ICMS', 'INSS', 'COFINS', 'FGTS', 'DCTF', 'ISS', 'SPED', 'IRPJ'];
+import Logo from '../components/shared/Logo';
+import BentoFiscal from '../components/shared/BentoFiscal';
 
 export default function RedefinirSenha() {
   const [email, setEmail] = useState('');
@@ -26,23 +26,18 @@ export default function RedefinirSenha() {
 
   return (
     <div className="min-h-screen flex">
-      {/* Esquerda: tiles */}
-      <div className="hidden md:flex w-1/2 bg-[#f0ece4] flex-wrap content-center justify-center gap-4 p-12">
-        {TILES.map((t) => (
-          <div key={t} className="bg-[#e5e0d8] rounded-xl flex items-center justify-center text-sm font-light text-gray-700 tracking-widest"
-            style={{ width: t.length > 3 ? 140 : 110, height: t.length > 3 ? 100 : 90 }}>
-            {t}
-          </div>
-        ))}
-      </div>
+      {/* Esquerda: mesmo painel bento do login */}
+      <BentoFiscal />
 
       {/* Direita: formulário */}
       <div className="w-full md:w-1/2 flex flex-col justify-center px-8 md:px-20 bg-white">
-        <p className="text-sm font-semibold tracking-wider text-gray-500 mb-16">Tempus</p>
+        <h1 className="mb-6 select-none">
+          <Logo variant="full" size={40} />
+        </h1>
 
         {enviado ? (
           <div>
-            <h1 className="text-3xl font-serif mb-4 text-gray-900">Verifique seu email</h1>
+            <h2 className="text-3xl font-serif mb-4 text-gray-900">Verifique seu email</h2>
             <p className="text-sm text-gray-500 mb-8">
               Se o email estiver cadastrado, você receberá as instruções para redefinir sua senha em breve.
             </p>
@@ -52,7 +47,7 @@ export default function RedefinirSenha() {
           </div>
         ) : (
           <>
-            <h1 className="text-3xl font-serif mb-2 text-gray-900">Redefinir Senha</h1>
+            <h2 className="text-3xl font-serif mb-2 text-gray-900">Redefinir Senha</h2>
             <p className="text-sm text-gray-500 mb-8">Insira o email para o qual deseja redefinir sua senha</p>
 
             <form onSubmit={handleSubmit} className="w-full max-w-sm">
