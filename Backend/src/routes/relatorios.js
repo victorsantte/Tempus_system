@@ -234,6 +234,7 @@ function desenharTabelaObrigacoes(doc, obrigacoes) {
     doc.font('Helvetica').fontSize(9).fillColor('#6b7280');
     doc.text('Nenhuma obrigação no período.', x + 6, doc.y + 4);
     doc.fillColor('#000000');
+    doc.x = x;
     doc.moveDown(1);
     return;
   }
@@ -243,7 +244,8 @@ function desenharTabelaObrigacoes(doc, obrigacoes) {
   obrigacoes.forEach((o) => {
     if (y > RODAPE_TOTAL - 20) {
       doc.addPage();
-      y = desenharCabecalhoTabela(doc, doc.page.margins.top);
+      if (typeof doc.cabecalhoRepeticao === 'function') doc.cabecalhoRepeticao();
+      y = desenharCabecalhoTabela(doc, doc.y);
     }
 
     if (obrigacoes.indexOf(o) % 2 === 1) {
@@ -258,6 +260,9 @@ function desenharTabelaObrigacoes(doc, obrigacoes) {
     y += 18;
   });
 
+  // O último texto é escrito na coluna Status; sem voltar o cursor, o próximo
+  // .text() sem x começaria em x + largura*0.80.
+  doc.x = x;
   doc.y = y;
   doc.moveDown(1);
 }
@@ -270,8 +275,24 @@ function escreverTotais(doc, titulo, porStatus) {
   doc.font('Helvetica').text(texto);
 }
 
+/** Cabeçalho de identificação repetido no topo das páginas 2+. */
+function desenharCabecalhoRepetido(doc, cliente, periodo) {
+  const margem = doc.page.margins;
+  const largura = doc.page.width - margem.left - margem.right;
+  doc.font('Helvetica-Bold').fontSize(10).fillColor('#111827')
+    .text(cliente.nome, margem.left, margem.top, { width: largura, lineBreak: false });
+  doc.font('Helvetica').fontSize(8).fillColor('#374151')
+    .text(`CNPJ: ${cliente.cnpj}   |   Período: ${formatarDataISO(periodo.dataInicio)} a ${formatarDataISO(periodo.dataFim)}`,
+      margem.left, doc.y, { width: largura, lineBreak: false });
+  doc.fillColor('#000000');
+  doc.x = margem.left;
+  doc.y += 16;
+}
+
 function gerarPdf(doc, relatorio) {
   const { cliente, periodo, matriz, filiais, consolidado } = relatorio;
+
+  doc.cabecalhoRepeticao = () => desenharCabecalhoRepetido(doc, cliente, periodo);
 
   doc.font('Helvetica-Bold').fontSize(16).fillColor('#111827')
     .text(cliente.nome);
@@ -286,6 +307,7 @@ function gerarPdf(doc, relatorio) {
   doc.font('Helvetica-Bold').fontSize(12).text(`Matriz (${matriz.totalObrigacoes} obrigação(ões))`);
   doc.moveDown(0.5);
   desenharTabelaObrigacoes(doc, matriz.obrigacoes);
+  doc.x = doc.page.margins.left;
 
   if (Array.isArray(filiais)) {
     filiais.forEach((f) => {
@@ -297,11 +319,16 @@ function gerarPdf(doc, relatorio) {
       doc.fillColor('#000000');
       doc.moveDown(0.5);
       desenharTabelaObrigacoes(doc, f.obrigacoes);
+      doc.x = doc.page.margins.left;
     });
   }
 
-  if (doc.y > RODAPE_TOTAL - 60) doc.addPage();
+  if (doc.y > RODAPE_TOTAL - 60) {
+    doc.addPage();
+    doc.cabecalhoRepeticao();
+  }
 
+  doc.x = doc.page.margins.left;
   doc.moveDown(1);
   doc.font('Helvetica-Bold').fontSize(12).fillColor('#111827').text('Consolidado');
   doc.moveDown(0.3);
