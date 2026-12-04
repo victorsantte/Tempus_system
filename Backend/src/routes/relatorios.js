@@ -23,7 +23,7 @@ function zerarPorStatus() {
   return porStatus;
 }
 
-/** YYYY-MM-DD → Date (meia-noite local), ou null se a data for inválida. */
+/** YYYY-MM-DD → Date (meia-noite UTC), ou null se a data for inválida. */
 function parseData(valor) {
   if (typeof valor !== 'string') return null;
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor.trim());
@@ -31,8 +31,8 @@ function parseData(valor) {
   const ano = Number(m[1]);
   const mes = Number(m[2]);
   const dia = Number(m[3]);
-  const d = new Date(ano, mes - 1, dia);
-  if (d.getFullYear() !== ano || d.getMonth() !== mes - 1 || d.getDate() !== dia) return null;
+  const d = new Date(Date.UTC(ano, mes - 1, dia));
+  if (d.getUTCFullYear() !== ano || d.getUTCMonth() !== mes - 1 || d.getUTCDate() !== dia) return null;
   return d;
 }
 
@@ -63,7 +63,7 @@ function lerPeriodo(req, res) {
 
   return {
     inicio,
-    fim: new Date(fimDia.getFullYear(), fimDia.getMonth(), fimDia.getDate(), 23, 59, 59, 999),
+    fim: new Date(Date.UTC(fimDia.getUTCFullYear(), fimDia.getUTCMonth(), fimDia.getUTCDate(), 23, 59, 59, 999)),
     dataInicio: dataInicio.trim(),
     dataFim: dataFim.trim(),
     incluirFiliais: incluirFiliais === 'true' || incluirFiliais === '1',
