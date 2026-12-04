@@ -1,8 +1,9 @@
 # Dependencies (rebuilt inside the image)
 **/node_modules/
 
-# Frontend source (not needed by the backend image)
-Frontend/
+# Frontend/: NÃO excluir a pasta inteira — Frontend/Dockerfile usa a raiz do
+# repositório como contexto (docker-compose.yml: `context: .`). Os artefatos
+# pesados já saem pelos padrões globais abaixo (**/node_modules/, **/build/).
 
 # Calculadoras da Receita Federal (build próprio, em Calculadoras/*/Dockerfile)
 Calculadoras/
