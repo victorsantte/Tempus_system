@@ -43,8 +43,8 @@
   padding: 11px 14px;
   font-size: 14px;
   color: #1a1a1a;
-  background: #FAF8F5;
-  border: 1px solid #DDD9D4;
+  @apply bg-brand-surface;
+  @apply border border-brand-border;
   border-radius: 6px;
   outline: none;
   transition: border-color 0.15s;
@@ -67,7 +67,7 @@
 .login-btn {
   width: 100%;
   padding: 13px 0;
-  background: #111110;
+  @apply bg-brand-ink;
   color: #FFFFFF;
   font-size: 12px;
   font-weight: 600;
