@@ -42,7 +42,10 @@ router.get('/:cnpj', async (req, res) => {
       `https://brasilapi.com.br/api/cnpj/v1/${digits}`,
       {
         signal: AbortSignal.timeout(7000),
-        headers: { Accept: 'application/json' },
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'Tempus/1.0',
+        },
       }
     );
 

@@ -60,6 +60,7 @@ router.get('/services', async (req, res) => {
       const res = await fetch('https://brasilapi.com.br/api/cnpj/v1/00000000000191', {
         method: 'HEAD',
         signal: controller.signal,
+        headers: { 'User-Agent': 'Tempus/1.0' },
       });
       if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`);
     } finally {
