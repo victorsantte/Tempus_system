@@ -36,6 +36,12 @@ export function statusEfetivo(obrigacao, hoje = hojeRecife()) {
   return obrigacao.status;
 }
 
+export function proximaOcorrencia(dia, hoje = hojeRecife()) {
+  const candidato = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth(), dia));
+  if (candidato.getTime() >= hoje.getTime()) return candidato;
+  return new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth() + 1, dia));
+}
+
 export function formatarPrazo(prazo) {
   const d = new Date(prazo);
   const dia = String(d.getUTCDate()).padStart(2, '0');

@@ -88,6 +88,7 @@ export const api = {
   criarObrigacao:     (data)        => request('/api/obrigacoes',      { method: 'POST', body: JSON.stringify(data) }),
   atualizarObrigacao: (id, data)    => request(`/api/obrigacoes/${id}`, { method: 'PUT',  body: JSON.stringify(data) }),
   excluirObrigacao:   (id)          => request(`/api/obrigacoes/${id}`, { method: 'DELETE' }),
+  getTemplatesObrigacao: (regime)   => request(`/api/obrigacoes/templates/${encodeURIComponent(regime)}`),
 
   /**
    * Motor de Templates — gera as obrigações mensais fixas com base no regime do cliente.

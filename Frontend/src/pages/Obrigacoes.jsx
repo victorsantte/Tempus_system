@@ -5,7 +5,7 @@ import Pagination from '../components/shared/Pagination';
 import Modal, { ModalActions } from '../components/shared/Modal';
 import ConfirmDialog from '../components/shared/ConfirmDialog';
 import { FormField, Input, Select } from '../components/shared/FormField';
-import { formatarPrazo, statusEfetivo } from '../utils/dataFiscal';
+import { formatarPrazo, statusEfetivo, proximaOcorrencia } from '../utils/dataFiscal';
 
 const PER_PAGE = 8;
 
@@ -16,20 +16,6 @@ const STATUS_OPTIONS = [
   { value: 'concluida',    label: 'Concluída'     },
   { value: 'atrasada',     label: 'Atrasada'      },
 ];
-
-// Template obligations shown in the modal dropdown, synced with backend TEMPLATES
-const TEMPLATES_REGIME = {
-  'Simples Nacional': [
-    'DAS', 'DAE', 'FGTS', 'eSocial', 'DCTFWeb',
-  ],
-  'Lucro Presumido': [
-    'PIS', 'COFINS', 'ISS', 'ICMS', 'INSS', 'FGTS', 'DCTF', 'EFD-Contribuições',
-  ],
-  'Lucro Real': [
-    'PIS', 'COFINS', 'IRPJ Mensal', 'CSLL Mensal',
-    'ISS', 'ICMS', 'INSS', 'FGTS', 'DCTF', 'SPED Fiscal',
-  ],
-};
 
 const EMPTY_FORM = { descricao: '', prazo: '', status: 'pendente', id_cliente: '', id_filial: '' };
 
@@ -67,8 +53,25 @@ function parseSelection(idClienteValue, filiais, clientes) {
 // ── Modal ─────────────────────────────────────────────────────────────────────
 function ObrigacaoModal({ open, onClose, form, onChange, onSubmit, loading, isEditing, clientes, filiais, modoTemplate, setModoTemplate }) {
   const { cliente: clienteSelecionado, id_filial: filialSelecionadaId } = parseSelection(form.id_cliente, filiais, clientes);
-  const regime    = clienteSelecionado?.regime_tributario;
-  const templates = regime ? TEMPLATES_REGIME[regime] || [] : [];
+  const regime = clienteSelecionado?.regime_tributario;
+
+  // Templates de prazo do regime vêm do backend (fonte única: TEMPLATES).
+  const [templates, setTemplates] = useState([]);
+  useEffect(() => {
+    if (!open || isEditing || !regime) { setTemplates([]); return undefined; }
+    let ativo = true;
+    api.getTemplatesObrigacao(regime)
+      .then((lista) => { if (ativo) setTemplates(Array.isArray(lista) ? lista : []); })
+      .catch(() => { if (ativo) setTemplates([]); });
+    return () => { ativo = false; };
+  }, [open, isEditing, regime]);
+
+  // Sugere a próxima ocorrência do dia padrão; o campo continua editável.
+  const selecionarTemplate = (descricao) => {
+    onChange('descricao', descricao);
+    const template = templates.find((t) => t.descricao === descricao);
+    if (template) onChange('prazo', proximaOcorrencia(template.dia).toISOString().slice(0, 10));
+  };
 
   // Secondary filial picker: only shown when a Matriz (plain client) is selected
   // and that client has filiais — lets the user pin the obligation to one filial.
@@ -128,9 +131,9 @@ function ObrigacaoModal({ open, onClose, form, onChange, onSubmit, loading, isEd
         {/* Obligation description */}
         <FormField label="Obrigação" required>
           {modoTemplate && templates.length > 0 && !isEditing ? (
-            <Select value={form.descricao} onChange={(e) => onChange('descricao', e.target.value)} required>
+            <Select value={form.descricao} onChange={(e) => selecionarTemplate(e.target.value)} required>
               <option value="">Selecione a obrigação</option>
-              {templates.map((t) => <option key={t} value={t}>{t}</option>)}
+              {templates.map((t) => <option key={t.descricao} value={t.descricao}>{t.descricao}</option>)}
             </Select>
           ) : (
             <Input
