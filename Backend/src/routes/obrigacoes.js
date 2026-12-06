@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const prisma = require('../config/database');
 const { autenticar } = require('../middleware/auth');
+const { intervaloMes, hojeRecife, STATUS_ABERTOS } = require('../utils/dataFiscal');
 
 router.use(autenticar);
 
@@ -171,25 +172,39 @@ router.get('/', async (req, res) => {
   try {
     const { q, status, mes, id_cliente, id_filial } = req.query;
     const where = {};
+    const and = [];
+    const hoje = hojeRecife();
 
     if (id_cliente) where.id_cliente = parseInt(id_cliente);
     if (id_filial) where.id_filial = parseInt(id_filial);
-    if (status) where.status = status;
+    if (status) {
+      if (status === 'atrasada') {
+        // Mesma regra do Dashboard/Relatórios: 'atrasada' gravada ou aberta vencida.
+        and.push({ OR: [
+          { status: 'atrasada' },
+          { status: { in: STATUS_ABERTOS }, prazo: { lt: hoje } },
+        ] });
+      } else if (STATUS_ABERTOS.includes(status)) {
+        where.status = status;
+        and.push({ prazo: { gte: hoje } });
+      } else {
+        where.status = status;
+      }
+    }
     if (q) {
-      where.OR = [
+      and.push({ OR: [
         { descricao: { contains: q, mode: 'insensitive' } },
         { cliente: { nome: { contains: q, mode: 'insensitive' } } },
-      ];
+      ] });
     }
     if (mes) {
       const [ano, m] = mes.split('-');
-      const inicio = new Date(parseInt(ano), parseInt(m) - 1, 1);
-      const fim = new Date(parseInt(ano), parseInt(m), 1);
-      where.prazo = { gte: inicio, lt: fim };
+      const { inicio, fim } = intervaloMes(parseInt(ano), parseInt(m));
+      and.push({ prazo: { gte: inicio, lt: fim } });
     }
 
     const obrigacoes = await prisma.obrigacao.findMany({
-      where,
+      where: and.length ? { ...where, AND: and } : where,
       include: {
         cliente: { select: { id: true, nome: true } },
         filial: { select: { id: true, nome: true, apelido: true } },

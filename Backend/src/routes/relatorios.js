@@ -4,6 +4,7 @@ const PDFDocument = require('pdfkit');
 const ExcelJS = require('exceljs');
 const prisma = require('../config/database');
 const { autenticar } = require('../middleware/auth');
+const { FUSO, hojeRecife, statusEfetivo, formatarPrazo } = require('../utils/dataFiscal');
 
 router.use(autenticar);
 
@@ -70,32 +71,10 @@ function lerPeriodo(req, res) {
   };
 }
 
-const FUSO = 'America/Recife';
-
-/**
- * Prazo é data de calendário, gravada à meia-noite UTC: lê os componentes UTC
- * direto, sem conversão de fuso, para o dia gravado não ser deslocado.
- */
-function formatarData(d) {
-  const dt = new Date(d);
-  const dia = String(dt.getUTCDate()).padStart(2, '0');
-  const mes = String(dt.getUTCMonth() + 1).padStart(2, '0');
-  return `${dia}/${mes}/${dt.getUTCFullYear()}`;
-}
-
-/**
- * Replica a regra do Dashboard (Frontend/src/pages/Dashboard.jsx:105-108):
- * prazo anterior à meia-noite de hoje e status gravado 'pendente' → 'atrasada'.
- * Em UTC puro, coerente com a data de calendário gravada em "prazo".
- */
+/** Mesma regra do Dashboard: obrigação aberta vencida aparece como 'atrasada'. */
 function derivarStatus(lista) {
-  const hojeUTC = new Date();
-  hojeUTC.setUTCHours(0, 0, 0, 0);
-  return lista.map((o) => (
-    new Date(o.prazo) < hojeUTC && o.status === 'pendente'
-      ? { ...o, status: 'atrasada' }
-      : o
-  ));
+  const hoje = hojeRecife();
+  return lista.map((o) => ({ ...o, status: statusEfetivo(o, hoje) }));
 }
 
 function contarPorStatusLista(lista) {
@@ -254,7 +233,7 @@ function desenharTabelaObrigacoes(doc, obrigacoes) {
 
     doc.fillColor('#111827').font('Helvetica').fontSize(9);
     doc.text(o.descricao, x + 6, y + 5, { width: largura * 0.55 - 10, lineBreak: false });
-    doc.text(formatarData(new Date(o.prazo)), x + largura * 0.55, y + 5, { width: largura * 0.25 - 10, lineBreak: false });
+    doc.text(formatarPrazo(o.prazo), x + largura * 0.55, y + 5, { width: largura * 0.25 - 10, lineBreak: false });
     doc.text(STATUS_LABELS[o.status] || o.status, x + largura * 0.80, y + 5, { width: largura * 0.20 - 6, lineBreak: false });
 
     y += 18;
@@ -442,7 +421,7 @@ router.get('/:idCliente/planilha', async (req, res) => {
       obrigacoes.forEach((o) => {
         worksheet.addRow({
           descricao: o.descricao,
-          prazo: formatarData(new Date(o.prazo)),
+          prazo: formatarPrazo(o.prazo),
           status: STATUS_LABELS[o.status] || o.status,
         });
       });
