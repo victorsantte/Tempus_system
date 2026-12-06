@@ -6,6 +6,7 @@ import {
 } from 'recharts';
 import { api } from '../services/api';
 import StatusBadge from '../components/shared/StatusBadge';
+import { isAtrasada, statusEfetivo, formatarPrazo } from '../utils/dataFiscal';
 
 const STATUS_COLORS = {
   pendente:     '#c9b86a',
@@ -89,7 +90,7 @@ export default function Dashboard() {
           </div>
 
           {!filaDeFoco?.length ? (
-            <p className="text-sm text-gray-600 py-4">Nenhuma obrigação pendente no momento.</p>
+            <p className="text-sm text-gray-600 py-4">Nenhuma obrigação com prazo a vencer.</p>
           ) : (
             <table className="w-full text-sm">
               <thead>
@@ -102,10 +103,7 @@ export default function Dashboard() {
               </thead>
               <tbody>
                 {filaDeFoco.map((o) => {
-                  const prazo    = new Date(o.prazo);
-                  const hoje     = new Date();
-                  hoje.setUTCHours(0, 0, 0, 0);
-                  const atrasada = prazo < hoje && o.status === 'pendente';
+                  const atrasada = isAtrasada(o);
 
                   return (
                     <tr key={o.id} className="border-b border-gray-50 last:border-0">
@@ -114,10 +112,10 @@ export default function Dashboard() {
                         {o.filial?.apelido || o.filial?.nome || o.cliente?.nome}
                       </td>
                       <td className={`py-3 text-sm font-mono ${atrasada ? 'text-red-500 font-semibold' : 'text-gray-500'}`}>
-                        {prazo.toLocaleDateString('pt-BR')}
+                        {formatarPrazo(o.prazo)}
                         {atrasada && <span className="ml-1 text-[10px] font-sans font-normal bg-red-100 text-red-500 px-1.5 py-0.5 rounded">Atrasada</span>}
                       </td>
-                      <td className="py-3"><StatusBadge status={o.status} /></td>
+                      <td className="py-3"><StatusBadge status={statusEfetivo(o)} /></td>
                     </tr>
                   );
                 })}

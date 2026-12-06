@@ -5,6 +5,7 @@ import Pagination from '../components/shared/Pagination';
 import Modal, { ModalActions } from '../components/shared/Modal';
 import ConfirmDialog from '../components/shared/ConfirmDialog';
 import { FormField, Input, Select } from '../components/shared/FormField';
+import { formatarPrazo, statusEfetivo } from '../utils/dataFiscal';
 
 const PER_PAGE = 8;
 
@@ -46,7 +47,7 @@ function matchesMesAno(prazoISO, mmaaaa) {
   const ano = parseInt(yyyy, 10);
   if (mes < 1 || mes > 12) return true; // invalid month — no filter
   const d = new Date(prazoISO);
-  return d.getMonth() + 1 === mes && d.getFullYear() === ano;
+  return d.getUTCMonth() + 1 === mes && d.getUTCFullYear() === ano;
 }
 
 // ── Parse the composite id_cliente value ("filial:ID" or plain numeric ID) ────
@@ -400,9 +401,9 @@ export default function Obrigacoes() {
                   <td className="py-4 px-5 font-medium text-gray-900">{o.descricao}</td>
                   <td className="py-4 px-5 text-gray-600">{o.filial?.apelido || o.filial?.nome || o.cliente?.nome}</td>
                   <td className="py-4 px-5 text-gray-500 font-mono text-xs">
-                    {new Date(o.prazo).toLocaleDateString('pt-BR')}
+                    {formatarPrazo(o.prazo)}
                   </td>
-                  <td className="py-4 px-5"><StatusBadge status={o.status} /></td>
+                  <td className="py-4 px-5"><StatusBadge status={statusEfetivo(o)} /></td>
                   <td className="py-4 px-5">
                     <div className="flex items-center gap-3">
                       <button onClick={() => abrirEditar(o)} className="text-gray-400 hover:text-gray-700 transition" title="Editar">
