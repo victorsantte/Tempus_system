@@ -2,67 +2,68 @@ const express = require('express');
 const router = express.Router();
 const prisma = require('../config/database');
 const { autenticar } = require('../middleware/auth');
+const { hojeRecife, mesAtualRecife, isAtrasada } = require('../utils/dataFiscal');
 
 router.use(autenticar);
+
+const STATUS_LABELS = {
+  pendente:     'Pendente',
+  em_andamento: 'Em Andamento',
+  concluida:    'Concluída',
+  atrasada:     'Atrasada',
+};
+const STATUS_ORDER = ['pendente', 'em_andamento', 'concluida', 'atrasada'];
 
 // GET /dashboard/stats
 router.get('/stats', async (req, res) => {
   try {
-    const hoje = new Date();
-    hoje.setUTCHours(0, 0, 0, 0);
+    // "Hoje" no calendário de America/Recife, como meia-noite UTC (convenção de prazo).
+    const hoje = hojeRecife();
 
-    const [emAndamento, pendentes, concluidas, atrasadasExplicitas, atrasadasImplicitas] = await Promise.all([
-      prisma.obrigacao.count({ where: { status: 'em_andamento' } }),
-      prisma.obrigacao.count({ where: { status: 'pendente' } }),
-      prisma.obrigacao.count({ where: { status: 'concluida' } }),
-      // Explicit: user manually set status to 'atrasada'
-      prisma.obrigacao.count({ where: { status: 'atrasada' } }),
-      // Implicit: still 'pendente' but prazo already passed
-      prisma.obrigacao.count({ where: { status: 'pendente', prazo: { lt: hoje } } }),
+    // Indicadores do mês corrente (prazo dentro do mês de Recife).
+    const { inicio, fim } = mesAtualRecife();
+
+    const [filaDeFoco, doMes] = await Promise.all([
+      // Fila de Foco — obrigações abertas que ainda não venceram.
+      prisma.obrigacao.findMany({
+        where: {
+          status: { in: ['pendente', 'em_andamento'] },
+          prazo:  { gte: hoje },
+        },
+        include: {
+          cliente: { select: { nome: true } },
+          filial:  { select: { apelido: true, nome: true } },
+        },
+        orderBy: { prazo: 'asc' },
+        take: 8,
+      }),
+      prisma.obrigacao.findMany({
+        where: { prazo: { gte: inicio, lt: fim } },
+        select: { status: true, prazo: true },
+      }),
     ]);
-    // Combine both kinds so the card reflects the true total
-    const atrasadas = atrasadasExplicitas + atrasadasImplicitas;
 
-    // Fila de Foco — only upcoming actionable obligations (not overdue, not done).
-    const filaDeFoco = await prisma.obrigacao.findMany({
-      where: {
-        status: { in: ['pendente', 'em_andamento'] },
-        prazo:  { gte: hoje },
-      },
-      include: {
-        cliente: { select: { nome: true } },
-        filial:  { select: { apelido: true, nome: true } },
-      },
-      orderBy: { prazo: 'asc' },
-      take: 8,
+    // Sem sobreposição: cada obrigação do mês cai em exatamente um balde.
+    const stats = { emAndamento: 0, pendentes: 0, concluidas: 0, atrasadas: 0 };
+    doMes.forEach((o) => {
+      if (isAtrasada(o, hoje)) stats.atrasadas += 1;
+      else if (o.status === 'pendente') stats.pendentes += 1;
+      else if (o.status === 'em_andamento') stats.emAndamento += 1;
+      else if (o.status === 'concluida') stats.concluidas += 1;
     });
 
-    // Demandas — total count per status, computed dynamically from the whole table.
-    const STATUS_LABELS = {
-      pendente:     'Pendente',
-      em_andamento: 'Em Andamento',
-      concluida:    'Concluída',
-      atrasada:     'Atrasada',
+    // Demandas — mesmo mês e mesma regra de "atrasada" dos indicadores.
+    const porStatus = {
+      pendente: stats.pendentes,
+      em_andamento: stats.emAndamento,
+      concluida: stats.concluidas,
+      atrasada: stats.atrasadas,
     };
-    const STATUS_ORDER = ['pendente', 'em_andamento', 'concluida', 'atrasada'];
-
-    const grupoPorStatus = await prisma.obrigacao.groupBy({
-      by: ['status'],
-      _count: { id: true },
-    });
-
     const demandas = STATUS_ORDER
-      .map((key) => {
-        const found = grupoPorStatus.find((g) => g.status === key);
-        return { key, label: STATUS_LABELS[key] || key, quantidade: found?._count?.id ?? 0 };
-      })
+      .map((key) => ({ key, label: STATUS_LABELS[key], quantidade: porStatus[key] }))
       .filter((d) => d.quantidade > 0);
 
-    res.json({
-      stats: { emAndamento, pendentes, atrasadas, concluidas },
-      filaDeFoco,
-      demandas,
-    });
+    res.json({ stats, filaDeFoco, demandas });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Erro ao carregar dashboard.' });
