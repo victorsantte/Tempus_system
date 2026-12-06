@@ -30,3 +30,6 @@ Thumbs.db
 
 # ── Testing ───────────────────────────────────────────────
 coverage/
+
+# ── Estado local de ferramentas de apoio ──────────────────
+.mlai/

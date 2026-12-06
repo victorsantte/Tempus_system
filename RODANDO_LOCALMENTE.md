@@ -68,7 +68,7 @@ Há dois serviços de frontend no `docker-compose.yml`, em profiles separados. E
 | Perfil | Serviço | Como serve | Porta | Quando usar |
 |---|---|---|---|---|
 | `dev` | `frontend-dev` | `react-scripts start` (webpack-dev-server, em memória) | `3005` | Iteração rápida: o código é montado do host (`./Frontend:/app`) e o hot reload reflete cada alteração, sem rebuild de imagem |
-| `prod` | `frontend` | build do CRA (`npm run build`) servido por Nginx | `3002` | Validação final antes de entregar: é o artefato minificado que vai para deploy (e o que o navegador do harness deve abrir) |
+| `prod` | `frontend` | build do CRA (`npm run build`) servido por Nginx | `3002` | Validação final antes de entregar: é o artefato minificado que vai para deploy (abra esta porta no navegador para conferir o build real) |
 
 ```bash
 # Modo dev (hot reload) — http://localhost:3005
