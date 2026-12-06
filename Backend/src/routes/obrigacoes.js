@@ -2,7 +2,12 @@ const express = require('express');
 const router = express.Router();
 const prisma = require('../config/database');
 const { autenticar } = require('../middleware/auth');
-const { intervaloMes, hojeRecife, STATUS_ABERTOS } = require('../utils/dataFiscal');
+const { intervaloMes, mesAtualRecife, hojeRecife, STATUS_ABERTOS } = require('../utils/dataFiscal');
+
+/** Nome do mês de uma data de calendário (meia-noite UTC), ex. "dezembro de 2026". */
+function nomeDoMes(data) {
+  return data.toLocaleString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
 
 router.use(autenticar);
 
@@ -104,12 +109,10 @@ router.post('/gerar-template', async (req, res) => {
       });
     }
 
-    // Current month boundaries (UTC-safe: use local midnight on the 1st)
-    const now     = new Date();
-    const ano     = now.getFullYear();
-    const mes     = now.getMonth();           // 0-indexed
-    const inicio  = new Date(ano, mes, 1);
-    const fim     = new Date(ano, mes + 1, 1);
+    // Mês corrente em America/Recife, em meia-noite UTC (convenção de "prazo")
+    const { inicio, fim } = mesAtualRecife();
+    const ano = inicio.getUTCFullYear();
+    const mes = inicio.getUTCMonth();        // 0-indexed
 
     // Duplicate guard — check if ANY template obligation already exists this month
     const existentes = await prisma.obrigacao.findMany({
@@ -122,7 +125,7 @@ router.post('/gerar-template', async (req, res) => {
     });
 
     if (existentes.length > 0) {
-      const nomeMes = inicio.toLocaleString('pt-BR', { month: 'long', year: 'numeric' });
+      const nomeMes = nomeDoMes(inicio);
       return res.status(409).json({
         error: `As obrigações de ${nomeMes} já foram geradas para este cliente.`,
         code: 'ALREADY_GENERATED',
@@ -134,7 +137,7 @@ router.post('/gerar-template', async (req, res) => {
     await prisma.obrigacao.createMany({
       data: templates.map((t) => ({
         descricao:  t.descricao,
-        prazo:      new Date(ano, mes, t.dia),
+        prazo:      new Date(Date.UTC(ano, mes, t.dia)),
         status:     'pendente',
         id_cliente: cliente.id,
       })),
@@ -150,7 +153,7 @@ router.post('/gerar-template', async (req, res) => {
       orderBy: { prazo: 'asc' },
     });
 
-    const nomeMes = inicio.toLocaleString('pt-BR', { month: 'long', year: 'numeric' });
+    const nomeMes = nomeDoMes(inicio);
 
     return res.status(201).json({
       message:     `${criadas.length} obrigação(ões) gerada(s) com sucesso para ${nomeMes}.`,
