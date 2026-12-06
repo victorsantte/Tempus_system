@@ -61,6 +61,39 @@ Abra **http://localhost:3001** no navegador. Login de teste criado pelo seed:
 
 Nenhuma chave de API externa é obrigatória para rodar localmente (a consulta de CNPJ via BrasilAPI é pública e não exige credencial).
 
+## Frontend em Docker: perfil `dev` vs perfil `prod`
+
+Há dois serviços de frontend no `docker-compose.yml`, em profiles separados. Eles usam **portas diferentes**, então podem rodar ao mesmo tempo.
+
+| Perfil | Serviço | Como serve | Porta | Quando usar |
+|---|---|---|---|---|
+| `dev` | `frontend-dev` | `react-scripts start` (webpack-dev-server, em memória) | `3005` | Iteração rápida: o código é montado do host (`./Frontend:/app`) e o hot reload reflete cada alteração, sem rebuild de imagem |
+| `prod` | `frontend` | build do CRA (`npm run build`) servido por Nginx | `3002` | Validação final antes de entregar: é o artefato minificado que vai para deploy (e o que o navegador do harness deve abrir) |
+
+```bash
+# Modo dev (hot reload) — http://localhost:3005
+docker compose --profile dev up -d frontend-dev
+docker compose --profile dev logs -f frontend-dev   # mostra "Compiling..." / "Compiled successfully!"
+
+# Modo produção (build estático) — http://localhost:3002
+docker compose --profile prod up -d --build frontend
+```
+
+Pontos que importam:
+
+- **O `:3002` nunca reflete mudanças de código sem rebuild.** O Nginx serve arquivos já compilados na imagem; um refresh do navegador (mesmo com Ctrl+Shift+R) continua mostrando o build antigo. Depois de qualquer alteração de frontend que você queira conferir em `:3002`, rode `docker compose --profile prod up -d --build frontend`.
+- **Use `:3005` enquanto desenvolve** e o `npm start` nativo (porta `3001`) quando preferir rodar fora do Docker. Os três podem coexistir: `3001` (nativo), `3002` (prod em container) e `3005` (dev em container).
+- **`node_modules`:** o serviço dev monta `./Frontend` no container, mas esconde o `node_modules` do host com o volume nomeado `<projeto>_frontend_dev_node_modules`, inicializado a partir do que o `Frontend/Dockerfile.dev` instalou (`npm ci`). Se você mudar `Frontend/package.json`, reconstrua e recrie o volume:
+  ```bash
+  docker compose --profile dev up -d --build --renew-anon-volumes frontend-dev
+  # ou, para recriar o volume nomeado do zero:
+  docker compose --profile dev down          # para o serviço
+  docker volume rm <projeto>_frontend_dev_node_modules
+  docker compose --profile dev up -d --build frontend-dev
+  ```
+- **Variáveis de ambiente:** o serviço dev define `PORT=3005`, `HOST=0.0.0.0` e `REACT_APP_API_URL=http://localhost:3333` no próprio compose. O `Frontend/.env` (montado pelo bind) continua valendo para o resto, mas o `PORT=3001` dele **não** sobrescreve o `PORT` do container — o dotenv do CRA respeita o que já está no ambiente.
+- **Watcher:** o container roda com `WATCHPACK_POLLING=true` e `CHOKIDAR_USEPOLLING=true`, porque eventos de arquivo do bind mount não são confiáveis no Docker Desktop. Isso troca um pouco de CPU por hot reload previsível.
+
 ## Como resetar o banco local
 
 **Reset leve (recria apenas os dados, mantém o container):**

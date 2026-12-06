@@ -5,7 +5,7 @@
 # Tributária (Receita Federal, código vendorizado em Calculadoras/) em
 # container, com volume persistente e portas mapeadas para o host.
 #
-# Backend e frontend rodam NATIVOS (node/npm), não em container, porque:
+# Backend e frontend rodam NATIVOS (node/npm) por padrão, porque:
 #   - o backend usa `nodemon` e o frontend usa o dev-server do CRA, ambos com
 #     hot-reload — containerizá-los em dev só adiciona overhead de bind mount
 #     e rebuild de imagem sem ganho real;
@@ -13,9 +13,17 @@
 #   - o Dockerfile da raiz já cobre o cenário de build de produção do backend,
 #     caso seja necessário gerar uma imagem para deploy.
 #
+# Exceção: existem DOIS serviços de frontend em container, em profiles
+# separados, para quem preferir rodar o frontend no Docker:
+#   frontend      (profile prod) → Nginx servindo build estático, porta 3002
+#   frontend-dev  (profile dev)  → react-scripts start com hot reload, porta 3005
+# Os dois podem rodar ao mesmo tempo (portas diferentes). Ver RODANDO_LOCALMENTE.md.
+#
 # Uso:
 #   docker compose up -d --build   # sobe o banco e as calculadoras (build das imagens)
 #   docker compose up -d           # sobe só o que já tem imagem (ou só o banco: `up -d db`)
+#   docker compose --profile dev up -d frontend-dev    # frontend em modo dev (3005)
+#   docker compose --profile prod up -d --build frontend  # frontend de produção (3002)
 #   docker compose down         # desliga (mantém os dados no volume)
 #   docker compose down -v      # desliga e APAGA os dados (reset total)
 # ──────────────────────────────────────────────────────────────────────────
@@ -60,6 +68,38 @@ services:
       - "3002:80"   # host 3002 -> nginx 80 (3001 fica com o dev server do CRA)
     restart: unless-stopped
 
+  # ── Frontend (desenvolvimento) ────────────────────────────────────────────
+  # Servidor de dev do CRA (react-scripts start) com hot reload, para iterar
+  # sem rebuild de imagem. O código vem do host por bind mount; o volume
+  # nomeado em /app/node_modules esconde o node_modules do host e é
+  # inicializado com o que o Dockerfile.dev instalou.
+  #
+  #   docker compose --profile dev up -d frontend-dev
+  #   http://localhost:3005/
+  #
+  # Porta 3005 (não 3002): dev e prod podem rodar ao mesmo tempo. A 3001 fica
+  # com o `npm start` nativo do host.
+  frontend-dev:
+    profiles: ["dev"]
+    build:
+      context: .
+      dockerfile: Frontend/Dockerfile.dev
+    container_name: tempus_frontend_dev
+    ports:
+      - "3005:3005"
+    environment:
+      REACT_APP_API_URL: http://localhost:3333
+      # PORT/REACT_APP_API_URL do Frontend/.env (3001) não sobrescrevem estas:
+      # o dotenv do CRA respeita o que já está em process.env.
+      PORT: "3005"
+      HOST: 0.0.0.0
+      WATCHPACK_POLLING: "true"
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./Frontend:/app
+      - tempus_frontend_dev_node_modules:/app/node_modules
+    restart: unless-stopped
+
   # ── Calculadoras da Reforma Tributária (CBS/IBS/IS) ───────────────────────
   # Código de terceiros da Receita Federal vendorizado em Calculadoras/.
   # Cada imagem gera o próprio banco SQLite (Flyway) durante o build, então
@@ -85,4 +125,5 @@ services:
     restart: unless-stopped
 
 volumes:
+  tempus_frontend_dev_node_modules:
   tempus_db_data:

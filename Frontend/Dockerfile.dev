@@ -1,0 +1,30 @@
+# ── Frontend (dev): react-scripts start com hot reload ───────────────────────
+# Usado só pelo serviço `frontend-dev` (profile dev) do docker-compose.yml.
+# Build a partir da raiz do repositório:
+#   docker build -f Frontend/Dockerfile.dev -t tempus-frontend-dev .
+#
+# Mesma base do estágio de build do Frontend/Dockerfile (produção), mas sem
+# `npm run build` e sem Nginx: o código é montado como bind mount e o
+# webpack-dev-server do CRA serve em memória.
+
+FROM node:20-slim
+
+WORKDIR /app
+
+# Só o manifesto primeiro, para reaproveitar a camada de dependências.
+COPY Frontend/package*.json ./
+RUN npm ci
+
+# Servidor acessível fora do container (bind mount sobrescreve /app no runtime).
+ENV HOST=0.0.0.0
+ENV PORT=3005
+
+# O bind mount do host não gera eventos inotify de forma confiável dentro do
+# Docker Desktop, então o watcher do webpack (WATCHPACK) e o do chokidar
+# (usado pelo CRA para os arquivos fora do grafo) usam polling.
+ENV WATCHPACK_POLLING=true
+ENV CHOKIDAR_USEPOLLING=true
+
+EXPOSE 3005
+
+CMD ["npm", "start"]
