@@ -5,7 +5,7 @@
 # O Nginx usa Frontend/nginx.conf, que faz o fallback de SPA (try_files) para
 # que rotas profundas como /dashboard respondam 200 quando abertas direto.
 
-FROM node:18-slim AS build
+FROM node:20-slim AS build
 
 WORKDIR /app
 
