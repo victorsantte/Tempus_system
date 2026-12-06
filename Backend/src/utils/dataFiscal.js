@@ -61,6 +61,17 @@ function statusEfetivo(obrigacao, hoje = hojeRecife()) {
   return obrigacao.status;
 }
 
+/**
+ * Próxima ocorrência de um dia fixo de vencimento (ex. DAS = dia 20):
+ * no mês corrente se o dia ainda não passou, senão no mês seguinte.
+ * Retorna meia-noite UTC do dia de calendário, como "prazo".
+ */
+function proximaOcorrencia(dia, hoje = hojeRecife()) {
+  const candidato = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth(), dia));
+  if (candidato.getTime() >= hoje.getTime()) return candidato;
+  return new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth() + 1, dia));
+}
+
 /** dd/mm/aaaa lendo os componentes UTC: data de calendário, sem deslocar o dia. */
 function formatarPrazo(prazo) {
   const d = new Date(prazo);
@@ -78,5 +89,6 @@ module.exports = {
   mesAtualRecife,
   isAtrasada,
   statusEfetivo,
+  proximaOcorrencia,
   formatarPrazo,
 };

@@ -45,6 +45,30 @@ const TEMPLATES = {
 };
 
 /**
+ * GET /api/obrigacoes/templates
+ * Prazos padrão por regime tributário — expõe a mesma constante usada por
+ * /gerar-template, sem duplicar dados no frontend.
+ */
+router.get('/templates', (_req, res) => {
+  res.json(TEMPLATES);
+});
+
+/**
+ * GET /api/obrigacoes/templates/:regime
+ * Lista [{ descricao, dia }] do regime (regime codificado na URL).
+ */
+router.get('/templates/:regime', (req, res) => {
+  const templates = TEMPLATES[req.params.regime];
+  if (!templates) {
+    return res.status(404).json({
+      error: `Regime tributário "${req.params.regime}" não possui template configurado.`,
+      code: 'UNKNOWN_REGIME',
+    });
+  }
+  res.json(templates);
+});
+
+/**
  * POST /api/obrigacoes/gerar-template
  * Generates this month's fixed obligations for a client based on their regime_tributario.
  * Returns 409 if obligations for the current month have already been generated.
