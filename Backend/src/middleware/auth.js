@@ -6,7 +6,7 @@ const JWT_SECRET = process.env.JWT_SECRET || 'tempus_dev_secret_CHANGE_IN_PROD';
  * RBAC role hierarchy.
  * administrador  → full access
  * contador       → read/write on all business entities
- * auxiliar       → limited write (permissions JSON governs exact ops)
+ * auxiliar       → create/read only; edit and delete of business entities blocked
  */
 const ROLES = ['auxiliar', 'contador', 'administrador'];
 

@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const prisma = require('../config/database');
-const { autenticar } = require('../middleware/auth');
+const { autenticar, contadorOrAbove } = require('../middleware/auth');
 
 router.use(autenticar);
 
@@ -72,7 +72,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // PUT /clientes/:id
-router.put('/:id', async (req, res) => {
+router.put('/:id', autenticar, contadorOrAbove, async (req, res) => {
   try {
     const id = parseInt(req.params.id);
     const { nome, cnpj, nome_fantasia, inscricao_estadual, telefone, email, regime_tributario, status } = req.body;
@@ -94,7 +94,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // DELETE /clientes/:id
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', autenticar, contadorOrAbove, async (req, res) => {
   try {
     const id = parseInt(req.params.id);
 

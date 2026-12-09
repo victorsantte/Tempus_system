@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const prisma = require('../config/database');
-const { autenticar } = require('../middleware/auth');
+const { autenticar, contadorOrAbove } = require('../middleware/auth');
 const { intervaloMes, mesAtualRecife, hojeRecife, STATUS_ABERTOS } = require('../utils/dataFiscal');
 
 /** Nome do mês de uma data de calendário (meia-noite UTC), ex. "dezembro de 2026". */
@@ -264,7 +264,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // PUT /obrigacoes/:id
-router.put('/:id', async (req, res) => {
+router.put('/:id', autenticar, contadorOrAbove, async (req, res) => {
   try {
     const id = parseInt(req.params.id);
     const { descricao, prazo, status, id_cliente, id_filial } = req.body;
@@ -294,7 +294,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // DELETE /obrigacoes/:id
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', autenticar, contadorOrAbove, async (req, res) => {
   try {
     const id = parseInt(req.params.id);
     await prisma.obrigacao.delete({ where: { id } });
