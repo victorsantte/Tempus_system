@@ -754,7 +754,7 @@ export default function Calculadora() {
             <p className="text-sm text-gray-600 text-center py-6">Carregando histórico...</p>
           ) : historico.simulacoes.length === 0 ? (
             <p className="text-sm text-gray-600 text-center py-6">
-              Nenhuma simulação salva para este cliente ainda.
+              Nenhuma simulação encontrada.
             </p>
           ) : (
             <>

@@ -237,7 +237,12 @@ router.get('/historico/:idCliente', async (req, res) => {
       return res.status(404).json({ error: 'Cliente não encontrado.' });
     }
 
-    const where = { id_cliente: clienteId };
+    const usuarioId = req.user.id;
+    const perfil = req.user.role || req.user.perfil;
+    // Auxiliar só vê as simulações que ele mesmo criou; contador e
+    // administrador veem todas as do cliente.
+    const where = { id_cliente: clienteId, ...(perfil === 'auxiliar' ? { id_usuario: usuarioId } : {}) };
+
     const [total, simulacoes] = await Promise.all([
       prisma.simulacaoFiscal.count({ where }),
       prisma.simulacaoFiscal.findMany({
@@ -280,8 +285,15 @@ router.get('/historico/:idCliente/:idSimulacao', async (req, res) => {
       return res.status(400).json({ error: 'idCliente ou idSimulacao inválido.' });
     }
 
+    const perfil = req.user.role || req.user.perfil;
     const simulacao = await prisma.simulacaoFiscal.findFirst({
-      where: { id: simulacaoId, id_cliente: clienteId },
+      // 404 também quando pertence a outro usuário: um auxiliar não deve
+      // descobrir que existe simulação alheia que ele não pode ver.
+      where: {
+        id: simulacaoId,
+        id_cliente: clienteId,
+        ...(perfil === 'auxiliar' ? { id_usuario: req.user.id } : {}),
+      },
       include: { usuario: { select: { id: true, nome: true } } },
     });
 
