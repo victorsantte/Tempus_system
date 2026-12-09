@@ -6,6 +6,10 @@ const { normalizarRegimeRegular, normalizarSimplesNacional } = require('../utils
 
 router.use(autenticar);
 
+// Rótulos aceitos em Cliente.regime_tributario e em SimulacaoFiscal.regime
+// (mesma lista do cadastro em Frontend/src/pages/Clientes.jsx).
+const REGIMES_ACEITOS = ['Simples Nacional', 'Lucro Presumido', 'Lucro Real', 'Lucro Arbitrado'];
+
 const CALCULADORA_URLS = {
   'regime-geral': () => process.env.CALCULADORA_REGIME_REGULAR_URL,
   'simples-nacional': () => process.env.CALCULADORA_SIMPLES_NACIONAL_URL,
@@ -16,8 +20,12 @@ const PATH_CALCULADORA = {
   'simples-nacional': '/api/calculadora/observabilidade/simples-nacional',
 };
 
-function escolherCalculadora(regimeTributario) {
-  return regimeTributario === 'Simples Nacional' ? 'simples-nacional' : 'regime-geral';
+/**
+ * Única tradução rótulo do cadastro → chave interna da calculadora.
+ * Serve tanto ao regime explícito do corpo quanto ao fallback do cadastro.
+ */
+function escolherCalculadora(regimeRotulo) {
+  return regimeRotulo === 'Simples Nacional' ? 'simples-nacional' : 'regime-geral';
 }
 
 /** Extrai a mensagem mais útil de um corpo de erro da calculadora (JSON ou texto). */
@@ -28,6 +36,37 @@ function mensagemDoErro(corpo, statusHttp) {
   }
   const texto = String(corpo || '').trim();
   return texto || `a calculadora respondeu HTTP ${statusHttp}.`;
+}
+
+/** Total formatado ('1234.56') → número; null quando não há valor utilizável. */
+function totalNumerico(valor) {
+  if (valor === null || valor === undefined || valor === '') return null;
+  const n = Number(valor);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Totais para gravar em Decimal(15,2). Sem nenhum item calculado com sucesso
+ * o resultado não tem total válido: os quatro campos vão null (nunca 0/NaN).
+ */
+function totaisParaPersistir(resultado) {
+  const itens = Array.isArray(resultado?.itens) ? resultado.itens : [];
+  const temCalculo = itens.some((item) => item && item.status === 'ok');
+  if (!temCalculo) {
+    return { ibs: null, cbs: null, is: null, geral: null };
+  }
+  const totais = resultado?.totais || {};
+  return {
+    ibs: totalNumerico(totais.ibs),
+    cbs: totalNumerico(totais.cbs),
+    is: totalNumerico(totais.is),
+    geral: totalNumerico(totais.total),
+  };
+}
+
+function inteiroPositivo(valor, padrao) {
+  const n = Number.parseInt(valor, 10);
+  return Number.isInteger(n) && n > 0 ? n : padrao;
 }
 
 // ── GET /simulador/clientes ───────────────────────────────────────────────────
@@ -53,7 +92,7 @@ router.get('/clientes', async (req, res) => {
 // ── POST /simulador/calcular ──────────────────────────────────────────────────
 router.post('/calcular', async (req, res) => {
   try {
-    const { idCliente, payload } = req.body || {};
+    const { idCliente, payload, regime: regimeInformado, salvar } = req.body || {};
     const clienteId = parseInt(idCliente);
 
     if (!clienteId || isNaN(clienteId)) {
@@ -61,6 +100,18 @@ router.post('/calcular', async (req, res) => {
     }
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
       return res.status(400).json({ error: 'payload é obrigatório e deve ser um objeto.' });
+    }
+
+    let regimeExplicito = null;
+    if (regimeInformado !== undefined && regimeInformado !== null && regimeInformado !== '') {
+      if (typeof regimeInformado !== 'string' || !REGIMES_ACEITOS.includes(regimeInformado.trim())) {
+        return res.status(400).json({
+          error: `Regime inválido. Valores aceitos: ${REGIMES_ACEITOS.join(', ')}.`,
+          code: 'REGIME_INVALIDO',
+          aceitos: REGIMES_ACEITOS,
+        });
+      }
+      regimeExplicito = regimeInformado.trim();
     }
 
     const cliente = await prisma.cliente.findUnique({
@@ -72,11 +123,16 @@ router.post('/calcular', async (req, res) => {
       return res.status(404).json({ error: 'Cliente não encontrado.' });
     }
 
-    const regime = (cliente.regime_tributario || '').trim();
+    // O 422 só vale no fallback: o override existe justamente para clientes
+    // sem regime definido no cadastro.
+    let regime = regimeExplicito;
     if (!regime) {
-      return res.status(422).json({
-        error: 'O cliente não possui regime tributário definido. Edite o cadastro antes de simular.',
-      });
+      regime = (cliente.regime_tributario || '').trim();
+      if (!regime) {
+        return res.status(422).json({
+          error: 'O cliente não possui regime tributário definido. Edite o cadastro antes de simular.',
+        });
+      }
     }
 
     const calculadora = escolherCalculadora(regime);
@@ -130,15 +186,115 @@ router.post('/calcular', async (req, res) => {
       ? normalizarSimplesNacional(corpo)
       : normalizarRegimeRegular(corpo);
 
+    let idSimulacao = null;
+    if (salvar !== false) {
+      const totais = totaisParaPersistir(resultado);
+      const simulacao = await prisma.simulacaoFiscal.create({
+        data: {
+          id_cliente: cliente.id,
+          id_usuario: req.user.id,
+          regime,
+          payload_entrada: payload,
+          resultado,
+          total_ibs: totais.ibs,
+          total_cbs: totais.cbs,
+          total_is: totais.is,
+          total_geral: totais.geral,
+        },
+        select: { id: true },
+      });
+      idSimulacao = simulacao.id;
+    }
+
     res.json({
       cliente: { id: cliente.id, nome: cliente.nome, regime_tributario: cliente.regime_tributario },
+      regimeUsado: regime,
       calculadoraUsada: calculadora,
       resultado,
       bruto: corpo,
+      ...(idSimulacao !== null ? { idSimulacao } : {}),
     });
   } catch (error) {
     console.error('[simulador]', error);
     res.status(500).json({ error: 'Erro ao processar a simulação tributária.' });
+  }
+});
+
+// ── GET /simulador/historico/:idCliente ───────────────────────────────────────
+router.get('/historico/:idCliente', async (req, res) => {
+  try {
+    const clienteId = parseInt(req.params.idCliente);
+    if (!clienteId || isNaN(clienteId)) {
+      return res.status(400).json({ error: 'idCliente inválido.' });
+    }
+
+    const pagina = inteiroPositivo(req.query.page, 1);
+    const limite = Math.min(inteiroPositivo(req.query.limit, 10), 100);
+
+    const cliente = await prisma.cliente.findUnique({
+      where: { id: clienteId },
+      select: { id: true },
+    });
+    if (!cliente) {
+      return res.status(404).json({ error: 'Cliente não encontrado.' });
+    }
+
+    const where = { id_cliente: clienteId };
+    const [total, simulacoes] = await Promise.all([
+      prisma.simulacaoFiscal.count({ where }),
+      prisma.simulacaoFiscal.findMany({
+        where,
+        orderBy: { created_at: 'desc' },
+        skip: (pagina - 1) * limite,
+        take: limite,
+        select: {
+          id: true,
+          regime: true,
+          total_ibs: true,
+          total_cbs: true,
+          total_is: true,
+          total_geral: true,
+          created_at: true,
+          usuario: { select: { id: true, nome: true } },
+        },
+      }),
+    ]);
+
+    res.json({
+      total,
+      pagina,
+      limite,
+      totalPaginas: Math.ceil(total / limite) || 0,
+      simulacoes,
+    });
+  } catch (error) {
+    console.error('[simulador]', error);
+    res.status(500).json({ error: 'Erro ao listar o histórico de simulações.' });
+  }
+});
+
+// ── GET /simulador/historico/:idCliente/:idSimulacao ──────────────────────────
+router.get('/historico/:idCliente/:idSimulacao', async (req, res) => {
+  try {
+    const clienteId = parseInt(req.params.idCliente);
+    const simulacaoId = parseInt(req.params.idSimulacao);
+    if (!clienteId || isNaN(clienteId) || !simulacaoId || isNaN(simulacaoId)) {
+      return res.status(400).json({ error: 'idCliente ou idSimulacao inválido.' });
+    }
+
+    const simulacao = await prisma.simulacaoFiscal.findFirst({
+      where: { id: simulacaoId, id_cliente: clienteId },
+      include: { usuario: { select: { id: true, nome: true } } },
+    });
+
+    if (!simulacao) {
+      return res.status(404).json({ error: 'Simulação não encontrada para este cliente.' });
+    }
+
+    res.json(simulacao);
+  } catch (error) {
+    console.error('[simulador]', error);
+    res.status(500).json({ error: 'Erro ao buscar a simulação.' });
   }
 });
 
