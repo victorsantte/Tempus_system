@@ -146,3 +146,33 @@ apareciam como atrasadas (ou o contrário) dependendo da hora.
   (`GET /api/obrigacoes/templates`) e sugere a próxima ocorrência do dia fixo
   (mês corrente se o dia não passou, mês seguinte caso contrário), com a data
   sempre editável pelo usuário.
+
+---
+
+## 7. Drift entre `schema.prisma` e o banco: pendência conhecida, não corrigida
+
+**Contexto.** O banco de desenvolvimento foi criado antes de o schema ser a única
+fonte de verdade, e dois objetos divergem do que `Backend/prisma/schema.prisma`
+declara:
+
+- `filial.cnpj`: o banco tem um **índice único parcial** (aplicado apenas a valores
+  não nulos), enquanto o schema declara `@unique` simples.
+- `usuario.perfil`: no banco a coluna **não tem default**, enquanto o schema declara
+  `@default("contador")`.
+
+**Causa.** As migrations versionadas nunca descreveram esses objetos exatamente como
+o banco real os tem, então a comparação entre schema e banco (a que `prisma migrate
+dev` usa para decidir se o histórico é consistente) acusa diferença e aborta antes
+de gerar qualquer migration nova.
+
+**Decisão/estado.**
+
+- O drift **não foi corrigido neste ciclo**: não bloqueia nenhuma funcionalidade
+  atual e corrigi-lo exigiria uma migration própria de reconciliação, com impacto
+  sobre dados existentes de `filial.cnpj`.
+- Para criar a migration da `SimulacaoFiscal`, o caminho foi gerar o SQL com
+  `prisma migrate diff` e aplicá-lo com `prisma migrate deploy`, sem editar as
+  migrations já existentes.
+- A reconciliação fica registrada como **pendência conhecida** para um ciclo futuro.
+  Qualquer alteração de schema, até lá, deve seguir o mesmo caminho
+  (`migrate diff` + `migrate deploy`) e nunca recriar migrations antigas.
