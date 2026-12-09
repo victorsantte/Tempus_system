@@ -8,7 +8,19 @@ import { useSimplesNacionalForm } from '../hooks/useSimplesNacionalForm';
 
 const REGIME_SIMPLES_NACIONAL = 'Simples Nacional';
 
+// Mesma lista de Cliente.regime_tributario (ver Clientes.jsx).
+const REGIMES = ['Simples Nacional', 'Lucro Presumido', 'Lucro Real', 'Lucro Arbitrado'];
+
 const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+const dataHoraRecife = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Recife',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
 
 function rotuloCliente(cliente) {
   return `${cliente.nome} (${cliente.cnpj}) — ${cliente.regime_tributario || '—'}`;
@@ -17,6 +29,17 @@ function rotuloCliente(cliente) {
 function formatarMoeda(valor) {
   const n = Number(valor);
   return moeda.format(Number.isFinite(n) ? n : 0);
+}
+
+// Totais do histórico chegam como string ("42.72") ou null quando nenhum item
+// pôde ser calculado.
+function formatarTotal(valor) {
+  return valor === null || valor === undefined ? '—' : formatarMoeda(valor);
+}
+
+function formatarDataHora(valor) {
+  const d = new Date(valor);
+  return Number.isNaN(d.getTime()) ? '—' : dataHoraRecife.format(d);
 }
 
 function BadgeStatus({ item, onErro }) {
@@ -39,7 +62,7 @@ function BadgeStatus({ item, onErro }) {
   );
 }
 
-function ResultadoCalculo({ resultado, onErro }) {
+function ResultadoCalculo({ resultado, onErro, reaberta }) {
   if (!resultado) return null;
   const itens = resultado.resultado?.itens || [];
   const totais = resultado.resultado?.totais || {};
@@ -57,6 +80,11 @@ function ResultadoCalculo({ resultado, onErro }) {
     <div className="bg-white rounded-xl shadow-sm p-5 mt-6">
       <div className="flex flex-wrap items-center gap-3 mb-4">
         <h3 className="text-lg font-semibold text-gray-900">Resultado</h3>
+        {reaberta && (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+            Simulação de {formatarDataHora(reaberta.data)} reaberta — exibindo o resultado salvo, sem novo cálculo
+          </span>
+        )}
         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
           {rotuloCalculadora}
         </span>
@@ -476,7 +504,11 @@ export default function Calculadora() {
   const [clientes, setClientes] = useState([]);
   const [idCliente, setIdCliente] = useState('');
   const [textoCliente, setTextoCliente] = useState('');
-  const [regimeCliente, setRegimeCliente] = useState('');
+  const [regimeEscolhido, setRegimeEscolhido] = useState('');
+  const [salvarSimulacao, setSalvarSimulacao] = useState(true);
+  const [reabertaDe, setReabertaDe] = useState(null);
+  const [historico, setHistorico] = useState({ total: 0, pagina: 1, totalPaginas: 0, simulacoes: [] });
+  const [carregandoHistorico, setCarregandoHistorico] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [calculando, setCalculando] = useState(false);
   const [resultado, setResultado] = useState(null);
@@ -497,20 +529,54 @@ export default function Calculadora() {
     carregarClientes();
   }, [carregarClientes]);
 
+  const carregarHistorico = useCallback(
+    (id, pagina = 1) => {
+      if (!id) return;
+      setCarregandoHistorico(true);
+      api
+        .getSimulacaoHistorico(id, { page: pagina, limit: 5 })
+        .then((dados) =>
+          setHistorico({
+            total: dados.total ?? 0,
+            pagina: dados.pagina ?? 1,
+            totalPaginas: dados.totalPaginas ?? 0,
+            simulacoes: Array.isArray(dados.simulacoes) ? dados.simulacoes : [],
+          })
+        )
+        .catch((err) => showToast(err.message || 'Não foi possível carregar o histórico.', 'error'))
+        .finally(() => setCarregandoHistorico(false));
+    },
+    [showToast]
+  );
+
+  useEffect(() => {
+    if (idCliente) {
+      carregarHistorico(idCliente);
+    } else {
+      setHistorico({ total: 0, pagina: 1, totalPaginas: 0, simulacoes: [] });
+    }
+  }, [idCliente, carregarHistorico]);
+
   const clientesPorRotulo = useMemo(() => {
     const mapa = new Map();
     clientes.forEach((cliente) => mapa.set(rotuloCliente(cliente), cliente));
     return mapa;
   }, [clientes]);
 
+  const limparFormularios = () => {
+    regimeRegular.resetar();
+    simplesNacional.resetar();
+    setResultado(null);
+    setReabertaDe(null);
+  };
+
   const selecionarCliente = (valor) => {
     const cliente = clientes.find((c) => String(c.id) === valor);
     setIdCliente(valor);
-    setRegimeCliente(cliente?.regime_tributario || '');
+    // Pré-seleciona o regime do cadastro; cliente sem regime começa vazio.
+    setRegimeEscolhido(cliente?.regime_tributario || '');
     setTextoCliente(cliente ? rotuloCliente(cliente) : '');
-    setResultado(null);
-    regimeRegular.resetar();
-    simplesNacional.resetar();
+    limparFormularios();
   };
 
   const selecionarClienteTexto = (texto) => {
@@ -520,7 +586,7 @@ export default function Calculadora() {
     } else {
       setTextoCliente(texto);
       setIdCliente('');
-      setRegimeCliente('');
+      setRegimeEscolhido('');
       setResultado(null);
     }
   };
@@ -529,9 +595,19 @@ export default function Calculadora() {
   // entrada do datalist; texto parcial, vazio ou livre não corresponde.
   const clienteDoTexto = () => clientesPorRotulo.get(textoCliente);
 
+  const escolherRegime = (regime) => {
+    setRegimeEscolhido(regime);
+    setResultado(null);
+    setReabertaDe(null);
+  };
+
   const validarFormulario = (listaItens, ehSimples) => {
     if (!clienteDoTexto()) {
       showToast('Selecione um cliente.', 'error');
+      return false;
+    }
+    if (!regimeEscolhido) {
+      showToast('Escolha o regime da simulação.', 'error');
       return false;
     }
     const preenchido = (v) => String(v ?? '').trim() !== '';
@@ -556,15 +632,25 @@ export default function Calculadora() {
     return true;
   };
 
-  const calcular = async (ehSimples) => {
+  // O regime exibido (não o cadastro) decide qual formulário e qual
+  // calculadora são usados: Simples Nacional tem formulário próprio, os
+  // outros 3 rótulos caem na calculadora de regime geral.
+  const calcular = async () => {
+    const ehSimples = regimeEscolhido === REGIME_SIMPLES_NACIONAL;
     const formulario = ehSimples ? simplesNacional : regimeRegular;
     if (!validarFormulario(formulario.itens, ehSimples)) return;
 
+    const id = String(clienteDoTexto().id);
     setCalculando(true);
     setResultado(null);
     try {
-      const resposta = await api.calcularRTC(String(clienteDoTexto().id), formulario.montarPayload());
+      const resposta = await api.calcularRTC(id, formulario.montarPayload(), {
+        regime: regimeEscolhido,
+        salvar: salvarSimulacao,
+      });
       setResultado(resposta);
+      setReabertaDe(null);
+      if (salvarSimulacao) carregarHistorico(id);
     } catch (err) {
       if (err?.code === 'CALCULADORA_OFFLINE' || err?.body?.code === 'CALCULADORA_OFFLINE') {
         showToast('Serviço de cálculo tributário indisponível no momento. Tente novamente em instantes.', 'error');
@@ -576,8 +662,34 @@ export default function Calculadora() {
     }
   };
 
+  // Repopula regime + formulário com payload_entrada e mostra o resultado
+  // salvo, sem chamar a calculadora.
+  const reabrirSimulacao = async (idSimulacao) => {
+    try {
+      const detalhe = await api.getSimulacaoDetalhe(idCliente, idSimulacao);
+      const ehSimples = detalhe.regime === REGIME_SIMPLES_NACIONAL;
+      setRegimeEscolhido(detalhe.regime);
+      if (ehSimples) {
+        regimeRegular.resetar();
+        simplesNacional.carregar(detalhe.payload_entrada);
+      } else {
+        simplesNacional.resetar();
+        regimeRegular.carregar(detalhe.payload_entrada);
+      }
+      setResultado({
+        regimeUsado: detalhe.regime,
+        calculadoraUsada: ehSimples ? 'simples-nacional' : 'regime-geral',
+        resultado: detalhe.resultado,
+      });
+      setReabertaDe({ id: detalhe.id, data: detalhe.created_at, regime: detalhe.regime });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      showToast(err.message || 'Não foi possível reabrir a simulação.', 'error');
+    }
+  };
+
   const clienteSelecionado = Boolean(idCliente);
-  const ehSimplesNacional = regimeCliente === REGIME_SIMPLES_NACIONAL;
+  const ehSimplesNacional = regimeEscolhido === REGIME_SIMPLES_NACIONAL;
   const { raiz, itens, aliquotasObrigatorias } = regimeRegular;
 
   return (
@@ -588,22 +700,127 @@ export default function Calculadora() {
       </div>
 
       <div className="bg-white rounded-xl shadow-sm p-5 mb-6">
-        <FormField label="Cliente" required>
-          <Input
-            list="opcoes-clientes"
-            value={textoCliente}
-            onChange={(e) => selecionarClienteTexto(e.target.value)}
-            placeholder={carregando ? 'Carregando clientes...' : 'Selecione um cliente'}
-            disabled={carregando}
-            autoComplete="off"
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+          <FormField label="Cliente" required>
+            <Input
+              list="opcoes-clientes"
+              value={textoCliente}
+              onChange={(e) => selecionarClienteTexto(e.target.value)}
+              placeholder={carregando ? 'Carregando clientes...' : 'Selecione um cliente'}
+              disabled={carregando}
+              autoComplete="off"
+            />
+            <datalist id="opcoes-clientes">
+              {clientes.map((c) => (
+                <option key={c.id} value={rotuloCliente(c)} />
+              ))}
+            </datalist>
+          </FormField>
+          <FormField label="Regime da simulação" required>
+            <Select
+              value={regimeEscolhido}
+              onChange={(e) => escolherRegime(e.target.value)}
+              disabled={!clienteSelecionado}
+            >
+              <option value="">{clienteSelecionado ? 'Escolha o regime...' : 'Escolha um cliente'}</option>
+              {REGIMES.map((regime) => (
+                <option key={regime} value={regime}>
+                  {regime}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+        </div>
+        <label className="mt-2 inline-flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={salvarSimulacao}
+            onChange={(e) => setSalvarSimulacao(e.target.checked)}
+            className="h-4 w-4 accent-black"
           />
-          <datalist id="opcoes-clientes">
-            {clientes.map((c) => (
-              <option key={c.id} value={rotuloCliente(c)} />
-            ))}
-          </datalist>
-        </FormField>
+          Salvar esta simulação no histórico
+        </label>
       </div>
+
+      {clienteSelecionado && (
+        <div className="bg-brand-surface rounded-xl shadow-sm border border-brand-border p-5 mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 className="text-lg font-semibold text-brand-ink">Histórico de Simulações</h3>
+            {historico.total > 0 && (
+              <span className="text-xs text-gray-500">{historico.total} simulação(ões)</span>
+            )}
+          </div>
+          {carregandoHistorico ? (
+            <p className="text-sm text-gray-600 text-center py-6">Carregando histórico...</p>
+          ) : historico.simulacoes.length === 0 ? (
+            <p className="text-sm text-gray-600 text-center py-6">
+              Nenhuma simulação salva para este cliente ainda.
+            </p>
+          ) : (
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-xs uppercase tracking-wide text-gray-500 border-b border-brand-border">
+                      <th className="py-2 pr-4 font-medium">Data</th>
+                      <th className="py-2 pr-4 font-medium">Regime</th>
+                      <th className="py-2 pr-4 font-medium text-right">Total Geral</th>
+                      <th className="py-2 pr-4 font-medium">Usuário</th>
+                      <th className="py-2" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {historico.simulacoes.map((s) => (
+                      <tr key={s.id} className="border-b border-gray-100">
+                        <td className="py-2 pr-4 text-gray-700 whitespace-nowrap">
+                          {formatarDataHora(s.created_at)}
+                        </td>
+                        <td className="py-2 pr-4 text-gray-700">{s.regime}</td>
+                        <td className="py-2 pr-4 text-right text-gray-900">
+                          {formatarTotal(s.total_geral)}
+                        </td>
+                        <td className="py-2 pr-4 text-gray-700">{s.usuario?.nome || '—'}</td>
+                        <td className="py-2 text-right">
+                          <button
+                            type="button"
+                            onClick={() => reabrirSimulacao(s.id)}
+                            className="text-sm underline underline-offset-2 text-brand-ink hover:text-gray-600 transition"
+                          >
+                            Reabrir
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {historico.totalPaginas > 1 && (
+                <div className="flex items-center justify-end gap-3 mt-3 text-sm">
+                  <button
+                    type="button"
+                    disabled={historico.pagina <= 1}
+                    onClick={() => carregarHistorico(idCliente, historico.pagina - 1)}
+                    className="px-3 py-1.5 border border-brand-border rounded disabled:opacity-40 hover:bg-white transition"
+                  >
+                    ← Anterior
+                  </button>
+                  <span className="text-gray-600">
+                    Página {historico.pagina} de {historico.totalPaginas}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={historico.pagina >= historico.totalPaginas}
+                    onClick={() => carregarHistorico(idCliente, historico.pagina + 1)}
+                    className="px-3 py-1.5 border border-brand-border rounded disabled:opacity-40 hover:bg-white transition"
+                  >
+                    Próxima →
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
 
       {!clienteSelecionado && (
         <div className="bg-white rounded-xl shadow-sm p-5">
@@ -669,7 +886,7 @@ export default function Calculadora() {
             </button>
             <button
               type="button"
-              onClick={() => calcular(true)}
+              onClick={() => calcular()}
               disabled={calculando}
               className="flex items-center gap-2 bg-black text-white text-sm font-semibold px-5 py-2.5 rounded hover:bg-gray-800 transition disabled:opacity-60"
             >
@@ -755,7 +972,7 @@ export default function Calculadora() {
             </button>
             <button
               type="button"
-              onClick={() => calcular(false)}
+              onClick={() => calcular()}
               disabled={calculando}
               className="px-5 py-2.5 text-sm bg-black text-white rounded hover:bg-gray-800 transition disabled:opacity-60"
             >
@@ -765,7 +982,7 @@ export default function Calculadora() {
         </div>
       )}
 
-      <ResultadoCalculo resultado={resultado} onErro={(msg) => showToast(msg, 'error')} />
+      <ResultadoCalculo resultado={resultado} onErro={(msg) => showToast(msg, 'error')} reaberta={reabertaDe} />
 
       <Toast {...toast} onClose={hideToast} />
     </div>

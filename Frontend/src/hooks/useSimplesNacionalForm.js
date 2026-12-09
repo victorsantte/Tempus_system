@@ -53,6 +53,34 @@ export function useSimplesNacionalForm() {
     setItens([itemVazioSN()]);
   }, []);
 
+  // Repopula o formulário com o payload_entrada de uma simulação salva.
+  const carregar = useCallback((payload) => {
+    const entrada = payload && typeof payload === 'object' ? payload : {};
+    const lista = Array.isArray(entrada.itens) ? entrada.itens : [];
+    setRaiz({
+      data: entrada.data || dataHoje(),
+      tpDoc: entrada.tpDoc != null ? String(entrada.tpDoc) : '55',
+      CRT: entrada.CRT != null ? String(entrada.CRT) : '1',
+    });
+    setItens(
+      lista.length
+        ? lista.map((item = {}) => ({
+            ...itemVazioSN(),
+            tipo: item.nbs && !item.ncm ? 'servico' : 'produto',
+            cAtivSN: item.cAtivSN || '',
+            cClassTrib: item.cClassTrib || '',
+            ncm: item.ncm || '',
+            nbs: item.nbs || '',
+            baseCalculo: item.baseCalculo != null ? String(item.baseCalculo) : '',
+            valorImpostoSeletivo:
+              item.valorImpostoSeletivo != null ? String(item.valorImpostoSeletivo) : '',
+            pIBSSN: item.pIBSSN != null ? String(item.pIBSSN) : '',
+            pCBSSN: item.pCBSSN != null ? String(item.pCBSSN) : '',
+          }))
+        : [itemVazioSN()]
+    );
+  }, []);
+
   const montarPayload = useCallback(
     () => montarPayloadSimplesNacional({ ...raiz, itens }),
     [raiz, itens]
@@ -66,6 +94,7 @@ export function useSimplesNacionalForm() {
     adicionarItem,
     removerItem,
     resetar,
+    carregar,
     montarPayload,
   };
 }

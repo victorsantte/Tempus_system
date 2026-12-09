@@ -158,11 +158,25 @@ export const api = {
   // ── Simulador RTC (IBS/CBS/IS) ────────────────────────────────────────
   getSimuladorClientes: () => request('/api/simulador/clientes'),
 
-  calcularRTC: (idCliente, payload) =>
-    request('/api/simulador/calcular', {
+  /**
+   * Calcula IBS/CBS/IS. `opcoes.regime` (rótulo do cadastro) sobrepõe o
+   * regime gravado no cliente; `opcoes.salvar === false` não persiste.
+   */
+  calcularRTC: (idCliente, payload, opcoes = {}) => {
+    const corpo = { idCliente, payload };
+    if (opcoes.regime) corpo.regime = opcoes.regime;
+    if (opcoes.salvar === false) corpo.salvar = false;
+    return request('/api/simulador/calcular', {
       method: 'POST',
-      body: JSON.stringify({ idCliente, payload }),
-    }),
+      body: JSON.stringify(corpo),
+    });
+  },
+
+  getSimulacaoHistorico: (idCliente, { page = 1, limit = 10 } = {}) =>
+    request(`/api/simulador/historico/${idCliente}?` + new URLSearchParams({ page, limit })),
+
+  getSimulacaoDetalhe: (idCliente, idSimulacao) =>
+    request(`/api/simulador/historico/${idCliente}/${idSimulacao}`),
 
   // ── Admin / Usuários ───────────────────────────────────────────────────────
   getUsuarios:      ()         => request('/api/admin/usuarios'),

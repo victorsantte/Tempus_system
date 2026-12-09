@@ -72,12 +72,10 @@ function inteiroPositivo(valor, padrao) {
 // ── GET /simulador/clientes ───────────────────────────────────────────────────
 router.get('/clientes', async (req, res) => {
   try {
+    // Clientes sem regime_tributario também entram: o usuário pode simular
+    // escolhendo o regime explicitamente (override).
     const clientes = await prisma.cliente.findMany({
-      where: {
-        status: 'ativo',
-        regime_tributario: { not: null },
-        NOT: { regime_tributario: '' },
-      },
+      where: { status: 'ativo' },
       select: { id: true, nome: true, cnpj: true, regime_tributario: true },
       orderBy: { nome: 'asc' },
     });
