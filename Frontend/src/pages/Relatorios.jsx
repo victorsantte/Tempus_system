@@ -78,6 +78,40 @@ function CardResumo({ titulo, subtitulo, porStatus, obrigacoes }) {
   );
 }
 
+function IdentificacaoCliente({ cliente }) {
+  const itens = [
+    ['Nome Fantasia', cliente.nome_fantasia],
+    ['Inscrição Estadual', cliente.inscricao_estadual],
+    ['Telefone', cliente.telefone],
+    ['E-mail', cliente.email],
+    ['Regime Tributário', cliente.regime_tributario],
+  ].filter(([, valor]) => valor !== null && valor !== undefined && String(valor).trim() !== '');
+
+  if (itens.length === 0) return null;
+
+  return (
+    <div className="bg-brand-surface rounded-xl shadow-sm border border-brand-border mb-6 px-5 py-4">
+      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Identificação</p>
+      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
+        {itens.map(([label, valor]) => (
+          <div key={label} className="flex gap-2">
+            <dt className="text-gray-500 shrink-0">{label}:</dt>
+            <dd className="text-brand-ink break-all">{valor}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function enderecoFilial(filial) {
+  const linhaLogradouro = [filial.logradouro, filial.numero].filter(Boolean).join(', ');
+  const cidadeUf = [filial.cidade, filial.uf].filter(Boolean).join(' - ');
+  return [linhaLogradouro, filial.bairro, cidadeUf, filial.cep ? `CEP ${filial.cep}` : null]
+    .filter(Boolean)
+    .join(' · ');
+}
+
 export default function Relatorios() {
   const [clientes, setClientes]       = useState([]);
   const [idCliente, setIdCliente]     = useState('');
@@ -254,6 +288,8 @@ export default function Relatorios() {
             obrigacoes={resultado.matriz.obrigacoes}
           />
 
+          <IdentificacaoCliente cliente={resultado.cliente} />
+
           {temFiliais && (
             <div className="mb-6">
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Filiais</p>
@@ -266,9 +302,16 @@ export default function Relatorios() {
                       onClick={() => setFilialAberta(aberta ? null : i)}
                       className="w-full flex items-center justify-between gap-3 p-5 text-left hover:bg-gray-50/50 transition"
                     >
-                      <span>
+                      <span className="min-w-0">
                         <span className="font-serif text-lg text-gray-900">{f.filial.apelido || f.filial.nome}</span>
                         <span className="text-xs text-gray-600 ml-3">{f.totalObrigacoes} obrigação(ões)</span>
+                        {(enderecoFilial(f.filial) || f.filial.inscricao_municipal) && (
+                          <span className="block text-xs text-gray-600 mt-1">
+                            {[enderecoFilial(f.filial), f.filial.inscricao_municipal ? `IM ${f.filial.inscricao_municipal}` : null]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </span>
+                        )}
                       </span>
                       <svg
                         className={`w-4 h-4 shrink-0 text-gray-400 transition-transform ${aberta ? 'rotate-180' : ''}`}

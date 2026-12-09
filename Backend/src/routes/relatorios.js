@@ -110,7 +110,16 @@ function nomeArquivoRelatorio(clienteNome, periodo, extensao) {
 async function montarRelatorio(idCliente, periodo) {
   const cliente = await prisma.cliente.findUnique({
     where: { id: idCliente },
-    select: { id: true, nome: true, cnpj: true, regime_tributario: true },
+    select: {
+      id: true,
+      nome: true,
+      cnpj: true,
+      nome_fantasia: true,
+      inscricao_estadual: true,
+      telefone: true,
+      email: true,
+      regime_tributario: true,
+    },
   });
 
   if (!cliente) return null;
@@ -140,7 +149,18 @@ async function montarRelatorio(idCliente, periodo) {
   if (periodo.incluirFiliais) {
     const listaFiliais = await prisma.filial.findMany({
       where: { id_cliente: idCliente },
-      select: { id: true, nome: true, apelido: true },
+      select: {
+        id: true,
+        nome: true,
+        apelido: true,
+        inscricao_municipal: true,
+        cep: true,
+        logradouro: true,
+        numero: true,
+        bairro: true,
+        cidade: true,
+        uf: true,
+      },
       orderBy: { nome: 'asc' },
     });
 
@@ -276,7 +296,11 @@ function gerarPdf(doc, relatorio) {
   doc.font('Helvetica-Bold').fontSize(16).fillColor('#111827')
     .text(cliente.nome);
   doc.font('Helvetica').fontSize(10).fillColor('#374151');
+  if (cliente.nome_fantasia) doc.text(`Nome Fantasia: ${cliente.nome_fantasia}`);
   doc.text(`CNPJ: ${cliente.cnpj}`);
+  if (cliente.inscricao_estadual) doc.text(`Inscrição Estadual: ${cliente.inscricao_estadual}`);
+  if (cliente.telefone) doc.text(`Telefone: ${cliente.telefone}`);
+  if (cliente.email) doc.text(`E-mail: ${cliente.email}`);
   if (cliente.regime_tributario) doc.text(`Regime tributário: ${cliente.regime_tributario}`);
   doc.text(`Período: ${formatarDataISO(periodo.dataInicio)} a ${formatarDataISO(periodo.dataFim)}`);
   doc.text(`Emitido em: ${new Date().toLocaleString('pt-BR', { timeZone: FUSO, dateStyle: 'short', timeStyle: 'short' })}`);
@@ -409,6 +433,29 @@ router.get('/:idCliente/planilha', async (req, res) => {
     const workbook = new ExcelJS.Workbook();
     workbook.creator = 'Tempus';
     workbook.created = new Date();
+
+    const identificacao = workbook.addWorksheet('Identificação');
+    identificacao.columns = [
+      { header: 'Campo', key: 'campo', width: 28 },
+      { header: 'Valor', key: 'valor', width: 60 },
+    ];
+    identificacao.getRow(1).font = { bold: true };
+
+    const linhasIdentificacao = [
+      ['Cliente', relatorio.cliente.nome],
+      ['Nome Fantasia', relatorio.cliente.nome_fantasia],
+      ['CNPJ', relatorio.cliente.cnpj],
+      ['Inscrição Estadual', relatorio.cliente.inscricao_estadual],
+      ['Telefone', relatorio.cliente.telefone],
+      ['E-mail', relatorio.cliente.email],
+      ['Regime Tributário', relatorio.cliente.regime_tributario],
+      ['Período', `${formatarDataISO(periodo.dataInicio)} a ${formatarDataISO(periodo.dataFim)}`],
+    ];
+    linhasIdentificacao
+      .filter(([, valor]) => valor !== null && valor !== undefined && valor !== '')
+      .forEach(([campo, valor]) => identificacao.addRow({ campo, valor }));
+    identificacao.addRow({});
+    identificacao.addRow({ campo: 'Emitido em', valor: new Date().toLocaleString('pt-BR', { timeZone: FUSO, dateStyle: 'short', timeStyle: 'short' }) });
 
     const preencherAba = (worksheet, obrigacoes) => {
       worksheet.columns = [
