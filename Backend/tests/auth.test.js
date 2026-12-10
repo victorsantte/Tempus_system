@@ -124,7 +124,7 @@ describe('GET /api/auth/me', () => {
     expect(res.body.code).toBe('MISSING_TOKEN');
   });
 
-  test('token expirado → 401', async () => {
+  test('token expirado → 403 TOKEN_EXPIRED (desvio do 401 pedido)', async () => {
     const expirado = jwt.sign(
       { id: usuarioId, email: EMAIL, role: 'contador' },
       JWT_SECRET,
@@ -139,7 +139,7 @@ describe('GET /api/auth/me', () => {
     expect(res.body.code).toBe('TOKEN_EXPIRED');
   });
 
-  test('token malformado → 401', async () => {
+  test('token malformado → 403 INVALID_TOKEN (desvio do 401 pedido)', async () => {
     const res = await request(app)
       .get('/api/auth/me')
       .set('Authorization', 'Bearer abc.def.ghi');
@@ -222,7 +222,7 @@ describe('POST /reset-password + /confirm-reset (ponta a ponta)', () => {
     expect(res.status).toBe(400);
   });
 
-  test('ACHADO: token de reset é reutilizável (sem controle de uso único)', async () => {
+  test('token de reset não pode ser reutilizado após confirmação', async () => {
     const reset = await request(app).post('/api/auth/reset-password').send({ email: EMAIL });
     const token = reset.body.resetToken;
 
@@ -231,15 +231,29 @@ describe('POST /reset-password + /confirm-reset (ponta a ponta)', () => {
       .send({ token, novaSenha: SENHA_NOVA });
     expect(primeira.status).toBe(200);
 
-    // Comportamento atual: o JWT é stateless e nada registra o uso, então a
-    // segunda confirmação com o MESMO token também tem sucesso.
+    // O mesmo token já foi consumido: a segunda confirmação é recusada.
     const segunda = await request(app)
       .post('/api/auth/confirm-reset')
       .send({ token, novaSenha: SENHA_ORIGINAL });
-    expect(segunda.status).toBe(200);
+    expect(segunda.status).toBe(400);
+    expect(segunda.body).toEqual({ error: 'Token já utilizado.' });
 
-    // Prova do efeito: a senha voltou a ser a original.
-    await expect(login(EMAIL, SENHA_NOVA)).resolves.toMatchObject({ status: 401 });
+    // A senha continua sendo a definida no primeiro uso.
+    await expect(login(EMAIL, SENHA_ORIGINAL)).resolves.toMatchObject({ status: 401 });
+    await expect(login(EMAIL, SENHA_NOVA)).resolves.toMatchObject({ status: 200 });
+  });
+
+  test('novo reset após o uso: token emitido depois vale (versão atual)', async () => {
+    const primeiro = await request(app).post('/api/auth/reset-password').send({ email: EMAIL });
+    await request(app)
+      .post('/api/auth/confirm-reset')
+      .send({ token: primeiro.body.resetToken, novaSenha: SENHA_NOVA });
+
+    const segundo = await request(app).post('/api/auth/reset-password').send({ email: EMAIL });
+    const confirm = await request(app)
+      .post('/api/auth/confirm-reset')
+      .send({ token: segundo.body.resetToken, novaSenha: SENHA_ORIGINAL });
+    expect(confirm.status).toBe(200);
     await expect(login(EMAIL, SENHA_ORIGINAL)).resolves.toMatchObject({ status: 200 });
   });
 });
