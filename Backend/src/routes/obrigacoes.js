@@ -9,6 +9,17 @@ function nomeDoMes(data) {
   return data.toLocaleString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
+/**
+ * Converte o prazo recebido no corpo para Date de calendário.
+ * Retorna null quando o formato é inválido, para a rota responder 400 em vez
+ * de deixar o Prisma rejeitar a data e cair no 500.
+ */
+function parsePrazo(valor) {
+  if (valor === undefined || valor === null || valor === '') return null;
+  const data = new Date(valor);
+  return Number.isNaN(data.getTime()) ? null : data;
+}
+
 router.use(autenticar);
 
 // ── Template Engine ───────────────────────────────────────────────────────────
@@ -176,10 +187,13 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: 'Descrição, prazo e id_cliente são obrigatórios.' });
     }
 
+    const prazoData = parsePrazo(prazo);
+    if (!prazoData) return res.status(400).json({ error: 'Prazo inválido.' });
+
     const obrigacao = await prisma.obrigacao.create({
       data: {
         descricao,
-        prazo: new Date(prazo),
+        prazo: prazoData,
         status: status || 'pendente',
         id_cliente,
         id_filial: id_filial || null,
@@ -274,11 +288,14 @@ router.put('/:id', autenticar, contadorOrAbove, async (req, res) => {
       return res.status(400).json({ error: 'Descrição, prazo e id_cliente são obrigatórios.' });
     }
 
+    const prazoData = parsePrazo(prazo);
+    if (!prazoData) return res.status(400).json({ error: 'Prazo inválido.' });
+
     const obrigacaoAtualizada = await prisma.obrigacao.update({
       where: { id },
       data: {
         descricao,
-        prazo: new Date(prazo),
+        prazo: prazoData,
         status: status || 'pendente',
         id_cliente,
         id_filial: id_filial || null,

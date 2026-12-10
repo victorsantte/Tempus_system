@@ -265,10 +265,9 @@ describe('Payload inválido', () => {
     expect(semCliente.status).toBe(400);
   });
 
-  // ACHADO (documentado, não corrigido): a rota só checa presença de prazo
-  // (obrigacoes.js:175). `new Date('não-é-data')` vira Invalid Date e o Prisma
-  // rejeita com erro de validação (sem código P2002/P2003/P2025), caindo no 500.
-  test('ACHADO: prazo malformado retorna 500, não 400', async () => {
+  // Corrigido: parsePrazo (obrigacoes.js:17) rejeita a data antes do Prisma,
+  // então POST e PUT respondem 400 em vez de cair no 500 de validação.
+  test('prazo malformado: 400 e nada é persistido', async () => {
     const cliente = await criarCliente(tokens.contador);
 
     const res = await criarObrigacao(tokens.contador, {
@@ -277,8 +276,27 @@ describe('Payload inválido', () => {
       id_cliente: cliente.id,
     });
 
-    expect(res.status).toBe(500);
-    expect(res.body).toEqual({ error: 'Erro ao criar obrigação.' });
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'Prazo inválido.' });
+
+    const noBanco = await prisma.obrigacao.findFirst({ where: { descricao: 'Prazo Inválido' } });
+    expect(noBanco).toBeNull();
+  });
+
+  test('prazo malformado no PUT: 400 e o registro não muda', async () => {
+    const cliente = await criarCliente(tokens.contador);
+    const criada = await criarObrigacao(tokens.contador, { descricao: 'Prazo Original', id_cliente: cliente.id });
+
+    const res = await request(app)
+      .put(`/api/obrigacoes/${criada.body.id}`)
+      .set('Authorization', `Bearer ${tokens.contador}`)
+      .send({ descricao: 'Prazo Alterado', prazo: 'não-é-data', id_cliente: cliente.id });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'Prazo inválido.' });
+
+    const noBanco = await prisma.obrigacao.findUnique({ where: { id: criada.body.id } });
+    expect(noBanco.descricao).toBe('Prazo Original');
   });
 });
 
