@@ -32,6 +32,7 @@ router.post('/', async (req, res) => {
   } catch (error) {
     console.error(error);
     if (error.code === 'P2002') return res.status(409).json({ error: 'CNPJ de filial já cadastrado.' });
+    if (error.code === 'P2003') return res.status(400).json({ error: 'Cliente informado não existe.' });
     res.status(500).json({ error: 'Erro ao criar filial.' });
   }
 });

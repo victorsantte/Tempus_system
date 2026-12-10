@@ -211,14 +211,13 @@ describe('CNPJ da filial (campo próprio, validado após a correção)', () => {
 });
 
 describe('Relacionamento com Cliente e isolamento cross-client', () => {
-  // ACHADO 3 (documentado, não corrigido): não há tratamento da violação de FK.
-  // filiais.js:18 cria direto e o catch (:25-29) só trata P2002; um id_cliente
-  // inexistente cai no P2003 e devolve 500 "Erro ao criar filial." — não 400/404.
-  test('criar filial com id_cliente inexistente: 500 (FK P2003 não tratada)', async () => {
+  // Corrigido: o catch trata P2003 (FK violada) e responde 400
+  // "Cliente informado não existe." em vez de propagar como 500.
+  test('criar filial com id_cliente inexistente: 400', async () => {
     const res = await criarFilial(tokens.administrador, { nome: 'Filial Órfã', id_cliente: 99999999 });
 
-    expect(res.status).toBe(500);
-    expect(res.body).toEqual({ error: 'Erro ao criar filial.' });
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'Cliente informado não existe.' });
 
     const noBanco = await prisma.filial.findFirst({ where: { nome: 'Filial Órfã' } });
     expect(noBanco).toBeNull();
