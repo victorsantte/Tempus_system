@@ -42,12 +42,12 @@ function login(email, senha) {
 }
 
 beforeAll(async () => {
-  await prisma.usuario.deleteMany();
+  await prisma.usuario.deleteMany({ where: { email: EMAIL } });
   await criarUsuario();
 });
 
 afterAll(async () => {
-  await prisma.usuario.deleteMany();
+  await prisma.usuario.deleteMany({ where: { email: EMAIL } });
   await prisma.$disconnect();
 });
 
@@ -162,7 +162,7 @@ describe('GET /api/auth/me', () => {
 describe('POST /reset-password + /confirm-reset (ponta a ponta)', () => {
   beforeEach(async () => {
     // Estado limpo: usuário com a senha original.
-    await prisma.usuario.deleteMany();
+    await prisma.usuario.deleteMany({ where: { email: EMAIL } });
     await criarUsuario();
   });
 
