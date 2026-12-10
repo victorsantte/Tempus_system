@@ -238,9 +238,19 @@ describe('POST /reset-password + /confirm-reset (ponta a ponta)', () => {
     expect(segunda.status).toBe(400);
     expect(segunda.body).toEqual({ error: 'Token já utilizado.' });
 
-    // A senha continua sendo a definida no primeiro uso.
-    await expect(login(EMAIL, SENHA_ORIGINAL)).resolves.toMatchObject({ status: 401 });
+    // A senha continua sendo a definida no primeiro uso (SENHA_NOVA).
     await expect(login(EMAIL, SENHA_NOVA)).resolves.toMatchObject({ status: 200 });
+
+    // E a senha-alvo da segunda tentativa (a original) não foi aplicada.
+    await expect(login(EMAIL, SENHA_ORIGINAL)).resolves.toMatchObject({ status: 401 });
+
+    // Prova direta no banco: o hash é o do primeiro uso, não o da segunda tentativa.
+    const atual = await prisma.usuario.findUnique({
+      where: { id: usuarioId },
+      select: { senha: true },
+    });
+    expect(await bcrypt.compare(SENHA_NOVA, atual.senha)).toBe(true);
+    expect(await bcrypt.compare(SENHA_ORIGINAL, atual.senha)).toBe(false);
   });
 
   test('novo reset após o uso: token emitido depois vale (versão atual)', async () => {
