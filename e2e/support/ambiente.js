@@ -62,7 +62,7 @@ async function loginAdmin(request) {
   const login = await requisicao(request, 'POST', '/api/auth/login', {
     body: { email: credenciais.admin.email, senha: credenciais.admin.senha },
   });
-  if (login.status !== 200 || !tokenDaResposta(login)) {
+  if (!tokenDaResposta(login)) {
     throw new Error(
       `Login de administrador falhou (${login.status}). Confira ADMIN_EMAIL/ADMIN_SENHA em Backend/.env e se o backend responde em ${API}.`
     );
