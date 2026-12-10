@@ -22,7 +22,7 @@ const { JWT_SECRET } = require('../src/middleware/auth');
 // Mesma instância do app (global.__prisma é reaproveitado em dev/test).
 const prisma = require('../src/config/database');
 
-const EMAIL = 'auth.test@[hidden: stored credential].local';
+const EMAIL = 'auth.test@example.local';
 const SENHA_ORIGINAL = 'SenhaForte#2026';
 const SENHA_NOVA = 'OutraForte#7777';
 
@@ -128,7 +128,7 @@ describe('GET /api/auth/me', () => {
     const expirado = jwt.sign(
       { id: usuarioId, email: EMAIL, role: 'contador' },
       JWT_SECRET,
-      { expiresIn: '-1s', issuer: '[hidden: stored credential]-api', audience: '[hidden: stored credential]-app' }
+      { expiresIn: '-1s', issuer: 'tempus-test-api', audience: 'tempus-test-app' }
     );
     const res = await request(app)
       .get('/api/auth/me')
