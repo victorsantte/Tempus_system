@@ -1,0 +1,29 @@
+{
+  "name": "tempus-sistema",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "private": true,
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:e2e": "playwright test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/victorsantte/Tempus_system.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/victorsantte/Tempus_system/issues"
+  },
+  "homepage": "https://github.com/victorsantte/Tempus_system#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

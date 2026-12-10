@@ -126,3 +126,35 @@ cd Backend && npm run db:generate # regenerar o Prisma Client após mudar o sche
 - **Porta 5432 ocupada:** por isso o compose mapeia o Postgres para `5434` no host (container continua na `5432` interna). Se `5434` também estiver ocupada, troque o mapeamento em `docker-compose.yml` e ajuste `DATABASE_URL` no `.env` do backend.
 - **Porta 3000/3001 ocupada:** ajuste `PORT` no `.env` correspondente (backend ou frontend).
 - **Backend não conecta no banco:** confirme que o container está saudável com `docker compose ps` (deve aparecer `healthy`) antes de rodar `npx prisma migrate deploy`.
+
+## Testes automatizados
+
+**Backend (Jest + Supertest).** Smoke test sobe a app exportada por `Backend/server.js` em porta efêmera (`listen(0)`) — nunca usa a `3333` do backend de desenvolvimento.
+
+```bash
+cd Backend
+npm test                # jest (global setup aplica migrations e limpa o banco de teste)
+npm run test:coverage
+npm run test:db:setup   # manual: prisma migrate deploy + TRUNCATE no banco de teste
+npm run test:db:teardown
+```
+
+**Banco de teste (container descartável).** Porta `5435` confirmada livre no momento da criação (`docker ps` + `lsof -nP -iTCP -sTCP:LISTEN`); a `5434` continua sendo o banco de desenvolvimento e não é reutilizada. O container persiste entre sessões para evitar reaplicar migrations a cada run: só cai quando você mandar.
+
+```bash
+docker run --rm -d --name <projeto>_test_db \
+  -e POSTGRES_USER=testuser -e POSTGRES_PASSWORD=testpass \
+  -e POSTGRES_DB=<projeto>_test -p 5435:5432 postgres:17-alpine
+
+docker rm -f <projeto>_test_db   # derrubar (o --rm já o remove)
+```
+
+`DATABASE_URL_TEST` fica no `Backend/.env` (não versionado); o `.env.example` só traz o formato, sem valor real.
+
+**Frontend / E2E.** O runner do `react-scripts` (Jest 27) não foi alterado: novos `src/**/*.test.js` continuam sendo detectados. Playwright vive na raiz do projeto (cobre o sistema inteiro e não interfere no CRA), com `baseURL` em `http://localhost:3002` — o container Nginx de produção, que já precisa estar no ar.
+
+```bash
+npm run test:e2e        # playwright test
+```
+
+Nota de ambiente: o cache global de browsers não é gravável no sandbox, então o Chromium é instalado em `.playwright-browsers/` na raiz e o `playwright.config.js` aponta para lá quando a pasta existe (`PLAYWRIGHT_BROWSERS_PATH=$PWD/.playwright-browsers npx playwright install chromium-headless-shell`).
