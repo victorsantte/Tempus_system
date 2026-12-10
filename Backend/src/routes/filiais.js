@@ -2,6 +2,9 @@ const express = require('express');
 const router = express.Router();
 const prisma = require('../config/database');
 const { autenticar, contadorOrAbove } = require('../middleware/auth');
+const validarCnpj = require('../utils/validarCnpj');
+
+const CNPJ_INVALIDO = 'CNPJ inválido: informe 14 dígitos numéricos.';
 
 router.use(autenticar);
 
@@ -13,6 +16,10 @@ router.post('/', async (req, res) => {
 
     if (!nome || !id_cliente) {
       return res.status(400).json({ error: 'Nome e id_cliente são obrigatórios.' });
+    }
+
+    if (cnpj && !validarCnpj(cnpj)) {
+      return res.status(400).json({ error: CNPJ_INVALIDO });
     }
 
     const filial = await prisma.filial.create({
@@ -83,6 +90,8 @@ router.put('/:id', autenticar, contadorOrAbove, async (req, res) => {
             cep, logradouro, numero, bairro, cidade, uf, nome_fantasia, telefone, email, status } = req.body;
 
     if (!nome || !id_cliente) return res.status(400).json({ error: 'Nome e id_cliente são obrigatórios.' });
+
+    if (cnpj && !validarCnpj(cnpj)) return res.status(400).json({ error: CNPJ_INVALIDO });
 
     const filialAtualizada = await prisma.filial.update({
       where: { id },
