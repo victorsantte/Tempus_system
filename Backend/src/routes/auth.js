@@ -89,7 +89,7 @@ router.post('/reset-password', async (req, res) => {
     }
 
     const resetToken = jwt.sign(
-      { id: usuario.id, email: usuario.email, purpose: 'password_reset' },
+      { id: usuario.id, email: usuario.email, purpose: 'password_reset', v: usuario.resetTokenVersao },
       JWT_SECRET,
       { expiresIn: '1h' }
     );
@@ -115,8 +115,28 @@ router.post('/confirm-reset', async (req, res) => {
       return res.status(400).json({ error: 'Token inválido para esta operação.' });
     }
 
+    const usuario = await prisma.usuario.findUnique({
+      where: { id: payload.id },
+      select: { id: true, resetTokenVersao: true },
+    });
+
+    // Token emitido antes do último reset (ou usuário removido) não vale mais.
+    if (!usuario || (payload.v ?? 0) !== usuario.resetTokenVersao) {
+      return res.status(400).json({ error: 'Token já utilizado.' });
+    }
+
     const hash = await bcrypt.hash(novaSenha, 12);
-    await prisma.usuario.update({ where: { id: payload.id }, data: { senha: hash } });
+
+    // Condição na versão + incremento na mesma instrução: dois confirm-reset
+    // simultâneos com o mesmo token não podem ambos vencer.
+    const { count } = await prisma.usuario.updateMany({
+      where: { id: usuario.id, resetTokenVersao: usuario.resetTokenVersao },
+      data: { senha: hash, resetTokenVersao: { increment: 1 } },
+    });
+
+    if (count === 0) {
+      return res.status(400).json({ error: 'Token já utilizado.' });
+    }
 
     res.json({ message: 'Senha redefinida com sucesso.' });
   } catch {

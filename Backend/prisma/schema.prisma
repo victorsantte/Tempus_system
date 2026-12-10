@@ -14,6 +14,7 @@ model Usuario {
   senha       String   @db.VarChar(255)
   perfil      String   @default("contador") @db.VarChar(20)
   permissoes  Json?
+  resetTokenVersao Int  @default(0) @map("reset_token_versao")
   createdAt   DateTime @default(now())
 
   simulacoes SimulacaoFiscal[]
