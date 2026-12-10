@@ -51,19 +51,23 @@ app.use((err, req, res, _next) => {
   res.status(500).json({ error: 'Erro interno no servidor.' });
 });
 
-const PORT = process.env.PORT || 3000;
-const server = app.listen(PORT, () => {
-  console.log(`✅ Tempus API rodando em http://localhost:${PORT}/api`);
-  console.log(`   Health: http://localhost:${PORT}/api/health`);
-});
+module.exports = app;
 
-server.on('error', (err) => {
-  if (err.code === 'EADDRINUSE') {
-    console.error(`\n❌ ERRO: Porta ${PORT} já está em uso por outro processo.`);
-    console.error(`   Rode: lsof -ti :${PORT} | xargs kill -9`);
-    console.error(`   Depois reinicie com: npm run dev\n`);
-  } else {
-    console.error('Erro ao iniciar o servidor:', err);
-  }
-  process.exit(1);
-});
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
+  const server = app.listen(PORT, () => {
+    console.log(`✅ Tempus API rodando em http://localhost:${PORT}/api`);
+    console.log(`   Health: http://localhost:${PORT}/api/health`);
+  });
+
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`\n❌ ERRO: Porta ${PORT} já está em uso por outro processo.`);
+      console.error(`   Rode: lsof -ti :${PORT} | xargs kill -9`);
+      console.error(`   Depois reinicie com: npm run dev\n`);
+    } else {
+      console.error('Erro ao iniciar o servidor:', err);
+    }
+    process.exit(1);
+  });
+}
