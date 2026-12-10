@@ -5,8 +5,8 @@ const fs = require('fs');
 const path = require('path');
 
 // Neste ambiente o cache global de browsers não é gravável pelo sandbox, então o
-// Chromium fica em .playwright-browsers/ na raiz do projeto (também aceito por um
-// PLAYWRIGHT_BROWSERS_PATH já exportado, quando essa pasta existe):
+// Chromium fica em .playwright-browsers/ na raiz do projeto; quando essa pasta
+// existe, ela sobrepõe qualquer PLAYWRIGHT_BROWSERS_PATH já exportado no ambiente:
 //   PLAYWRIGHT_BROWSERS_PATH=$PWD/.playwright-browsers npx playwright install chromium-headless-shell
 const localBrowsers = path.join(__dirname, '.playwright-browsers');
 if (fs.existsSync(localBrowsers)) {
