@@ -3,6 +3,7 @@ const router = express.Router();
 const prisma = require('../config/database');
 const { autenticar } = require('../middleware/auth');
 const { normalizarRegimeRegular, normalizarSimplesNacional } = require('../utils/normalizarRTC');
+const validarCnpj = require('../utils/validarCnpj');
 
 router.use(autenticar);
 
@@ -98,6 +99,11 @@ router.post('/calcular', async (req, res) => {
     }
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
       return res.status(400).json({ error: 'payload é obrigatório e deve ser um objeto.' });
+    }
+    // Mesma regra e mensagem do cadastro de Clientes (utils/validarCnpj.js):
+    // rejeita antes de qualquer chamada às calculadoras externas.
+    if (payload.cnpj !== undefined && !validarCnpj(payload.cnpj)) {
+      return res.status(400).json({ error: 'CNPJ inválido: informe 14 dígitos numéricos.' });
     }
 
     let regimeExplicito = null;

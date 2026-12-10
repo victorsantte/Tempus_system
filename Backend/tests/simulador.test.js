@@ -309,36 +309,51 @@ describe('POST /api/simulador/calcular', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  test('CNPJ malformado: quem rejeita é a calculadora, e o 400 dela é propagado', async () => {
+  // Corrigido: o CNPJ do payload é validado localmente (utils/validarCnpj.js)
+  // antes de qualquer chamada externa — 400 com a mesma mensagem de Clientes.
+  test('CNPJ malformado: 400 local, sem chamar a calculadora e sem persistir', async () => {
     const cliente = await criarCliente({ regime_tributario: 'Lucro Presumido' });
-    fetchMock.mockResolvedValueOnce(
-      respostaErro(400, { error: 'CNPJ inválido: informe 14 dígitos.' })
-    );
 
     const res = await calcular(tokens.auxiliar, { idCliente: cliente.id, payload: { cnpj: '123' } });
 
     expect(res.status).toBe(400);
-    expect(res.body).toMatchObject({
-      code: 'CALCULADORA_ERRO',
-      error: 'Erro ao calcular tributos: CNPJ inválido: informe 14 dígitos.',
-      detalhe: { error: 'CNPJ inválido: informe 14 dígitos.' },
-    });
+    expect(res.body).toEqual({ error: 'CNPJ inválido: informe 14 dígitos numéricos.' });
+    expect(fetchMock).not.toHaveBeenCalled();
     expect(await prisma.simulacaoFiscal.count({ where: { id_cliente: cliente.id } })).toBe(0);
   });
 
-  // ACHADO menor (documentado, não corrigido): o servidor não valida o CNPJ do
-  // payload — /calcular o repassa intacto (simulador.js:150) e o status final é
-  // o da calculadora. Com CNPJ malformado e calculadora respondendo 200, a rota
-  // grava e devolve 200; a validação de CNPJ em Clientes (validarCnpj) não é usada aqui.
-  test('CNPJ malformado é repassado sem validação local (status decidido pela calculadora)', async () => {
+  test('CNPJ válido com máscara é aceito e repassado intacto à calculadora', async () => {
     const cliente = await criarCliente({ regime_tributario: 'Lucro Presumido' });
     fetchMock.mockResolvedValueOnce(respostaOk(corpoRegimeGeral()));
 
-    const res = await calcular(tokens.auxiliar, { idCliente: cliente.id, payload: { cnpj: '123' } });
+    const res = await calcular(tokens.auxiliar, {
+      idCliente: cliente.id,
+      payload: { cnpj: '12.345.678/0001-90' },
+    });
 
     expect(res.status).toBe(200);
     if (res.body.idSimulacao) simulacoesCriadas.push(res.body.idSimulacao);
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ cnpj: '123' });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ cnpj: '12.345.678/0001-90' });
+  });
+
+  test('erro 400 da calculadora continua propagado quando o payload é válido', async () => {
+    const cliente = await criarCliente({ regime_tributario: 'Lucro Presumido' });
+    fetchMock.mockResolvedValueOnce(
+      respostaErro(400, { error: 'Receita inválida.' })
+    );
+
+    const res = await calcular(tokens.auxiliar, {
+      idCliente: cliente.id,
+      payload: { cnpj: cliente.cnpj, receita: -1 },
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({
+      code: 'CALCULADORA_ERRO',
+      error: 'Erro ao calcular tributos: Receita inválida.',
+      detalhe: { error: 'Receita inválida.' },
+    });
+    expect(await prisma.simulacaoFiscal.count({ where: { id_cliente: cliente.id } })).toBe(0);
   });
 
   test('calculadora indisponível (timeout): 503 CALCULADORA_OFFLINE', async () => {
