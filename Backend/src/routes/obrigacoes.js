@@ -190,6 +190,7 @@ router.post('/', async (req, res) => {
     res.status(201).json(obrigacao);
   } catch (error) {
     console.error(error);
+    if (error.code === 'P2003') return res.status(400).json({ error: 'Cliente ou filial informado não existe.' });
     res.status(500).json({ error: 'Erro ao criar obrigação.' });
   }
 });
@@ -289,6 +290,7 @@ router.put('/:id', autenticar, contadorOrAbove, async (req, res) => {
   } catch (error) {
     console.error(error);
     if (error.code === 'P2025') return res.status(404).json({ error: 'Obrigação não encontrada.' });
+    if (error.code === 'P2003') return res.status(400).json({ error: 'Cliente ou filial informado não existe.' });
     res.status(500).json({ error: 'Erro ao atualizar obrigação.' });
   }
 });
