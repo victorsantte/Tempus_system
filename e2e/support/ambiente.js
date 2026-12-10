@@ -80,23 +80,25 @@ async function loginPelaUI(page, { email, senha }) {
 }
 
 // Garante que o usuário de teste exista e tenha a senha conhecida pela spec.
-// Idempotente: se já existe (409), redefine a senha e devolve o id.
+// Idempotente: tenta criar; se o e-mail já existe, procura na listagem, redefine
+// a senha e devolve o id — em vez de tratar um status fixo como "sucesso".
 async function garantirUsuario(request, adminToken, usuario) {
   const criado = await requisicao(request, 'POST', '/api/admin/usuarios', { token: adminToken, body: usuario });
-  if (criado.status === 201 || criado.status === 200) return criado.body?.id ?? null;
 
-  if (criado.status === 409) {
-    const lista = await requisicao(request, 'GET', '/api/admin/usuarios', { token: adminToken });
-    const existente = (lista.body || []).find((u) => u.email === usuario.email);
-    if (!existente) throw new Error(`Usuário ${usuario.email} já existe mas não aparece na listagem.`);
-    await requisicao(request, 'PUT', `/api/admin/usuarios/${existente.id}`, {
-      token: adminToken,
-      body: { nome: usuario.nome, senha: usuario.senha, perfil: usuario.perfil },
-    });
-    return existente.id;
+  if (criado.body?.id) return criado.body.id;
+
+  // Criação não devolveu usuário (e-mail já cadastrado, por exemplo): reaproveita
+  // o registro existente pela listagem e redefine a senha com o valor da spec.
+  const lista = await requisicao(request, 'GET', '/api/admin/usuarios', { token: adminToken });
+  const existente = (lista.body || []).find((u) => u.email === usuario.email);
+  if (!existente) {
+    throw new Error(`Não foi possível criar o usuário ${usuario.email}: ${criado.status} ${JSON.stringify(criado.body)}`);
   }
-
-  throw new Error(`Não foi possível criar o usuário ${usuario.email}: ${criado.status} ${JSON.stringify(criado.body)}`);
+  await requisicao(request, 'PUT', `/api/admin/usuarios/${existente.id}`, {
+    token: adminToken,
+    body: { nome: usuario.nome, senha: usuario.senha, perfil: usuario.perfil },
+  });
+  return existente.id;
 }
 
 async function removerUsuario(request, adminToken, email) {
