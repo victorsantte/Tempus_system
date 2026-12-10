@@ -179,14 +179,27 @@ describe('GET /api/clientes + POST /api/clientes — sem guard contadorOrAbove',
     expect(vazio.status).toBe(400);
   });
 
-  // ACHADO (documentado, não corrigido): POST / valida apenas presença de
-  // nome e cnpj (clientes.js:13). Não há validação de formato de CNPJ em nenhum
-  // ponto da rota, então um CNPJ malformado é gravado e devolve 201 — não 400.
-  test('ACHADO: CNPJ malformado é aceito (201), a rota só checa presença do campo', async () => {
+  // Corrigido: POST / valida o formato do CNPJ (utils/validarCnpj.js) antes de
+  // persistir. A regra é a mesma já aplicada inline no proxy de BrasilAPI
+  // (src/routes/cnpj.js:34-37): 14 dígitos após strip de máscara.
+  test('CNPJ malformado: 400 e nada é persistido', async () => {
     const res = await criarCliente(tokens.contador, { nome: 'CNPJ Malformado', cnpj: '123' });
 
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'CNPJ inválido: informe 14 dígitos numéricos.' });
+
+    const noBanco = await prisma.cliente.findFirst({ where: { nome: 'CNPJ Malformado' } });
+    expect(noBanco).toBeNull();
+  });
+
+  test('CNPJ válido com máscara é aceito (strip de caracteres não numéricos)', async () => {
+    const res = await criarCliente(tokens.contador, {
+      nome: 'CNPJ Com Máscara',
+      cnpj: '12.345.678/0001-90',
+    });
+
     expect(res.status).toBe(201);
-    expect(res.body.cnpj).toBe('123');
+    expect(res.body.cnpj).toBe('12.345.678/0001-90');
   });
 
   test('CNPJ duplicado: 409 P2002', async () => {

@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const prisma = require('../config/database');
 const { autenticar, contadorOrAbove } = require('../middleware/auth');
+const validarCnpj = require('../utils/validarCnpj');
 
 router.use(autenticar);
 
@@ -12,6 +13,10 @@ router.post('/', async (req, res) => {
 
     if (!nome || !cnpj) {
       return res.status(400).json({ error: 'Nome e CNPJ são obrigatórios.' });
+    }
+
+    if (!validarCnpj(cnpj)) {
+      return res.status(400).json({ error: 'CNPJ inválido: informe 14 dígitos numéricos.' });
     }
 
     const cliente = await prisma.cliente.create({
