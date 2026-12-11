@@ -1,5 +1,7 @@
 package br.gov.serpro.rtc.testesintegracao.calculoscorretos.comprasgovernamentais;
 
+import br.gov.serpro.rtc.testesintegracao.TokenInterno;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -34,7 +36,7 @@ class CompraGovControllerComObservabilidadeTest {
     void deveCalcularTributosCompraGovViaEndpoint() throws Exception {
         final String json = StreamUtils.copyToString(entradaJson.getInputStream(), StandardCharsets.UTF_8);
 
-        mockMvc.perform(post("/calculadora/observabilidade/regime-geral")
+        mockMvc.perform(post("/calculadora/observabilidade/regime-geral").header(TokenInterno.HEADER, TokenInterno.VALOR)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
             .andExpect(status().isOk())

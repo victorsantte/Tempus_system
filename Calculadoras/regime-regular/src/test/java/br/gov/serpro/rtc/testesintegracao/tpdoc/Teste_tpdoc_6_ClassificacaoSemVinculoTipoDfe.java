@@ -3,6 +3,8 @@
 */
 package br.gov.serpro.rtc.testesintegracao.tpdoc;
 
+import br.gov.serpro.rtc.testesintegracao.TokenInterno;
+
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -68,7 +70,7 @@ class Teste_tpdoc_6_ClassificacaoSemVinculoTipoDfe {
     @DisplayName("Observabilidade: apenas o item sem vínculo falha (REG-029); o outro é calculado")
     void teste_observabilidade_apenasItemAfetadoFalha() throws Exception {
         final String jsonContent = objectMapper.writeValueAsString(operacao);
-        mockMvc.perform(post("/calculadora/observabilidade/regime-geral")
+        mockMvc.perform(post("/calculadora/observabilidade/regime-geral").header(TokenInterno.HEADER, TokenInterno.VALOR)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(jsonContent))
                 .andExpect(status().is2xxSuccessful())

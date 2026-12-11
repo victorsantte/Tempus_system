@@ -3,6 +3,8 @@
 */
 package br.gov.serpro.rtc.testesintegracao.validacoes.negocio;
 
+import br.gov.serpro.rtc.testesintegracao.TokenInterno;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -164,7 +166,7 @@ class Teste_validacao_26_TipoDfeNaoTratadoException {
         operacao.setTpDoc(tpDoc);
         final String jsonContent = objectMapper.writeValueAsString(operacao);
         
-        mockMvc.perform(post("/calculadora/observabilidade/regime-geral")
+        mockMvc.perform(post("/calculadora/observabilidade/regime-geral").header(TokenInterno.HEADER, TokenInterno.VALOR)
                 .contentType(APPLICATION_JSON)
                 .content(jsonContent))
         		.andExpect(status().is(OK.value()));      
@@ -177,7 +179,7 @@ class Teste_validacao_26_TipoDfeNaoTratadoException {
         operacao.setTpDoc(tpDoc);
         final String jsonContent = objectMapper.writeValueAsString(operacao);
         
-        mockMvc.perform(post("/calculadora/observabilidade/regime-geral")
+        mockMvc.perform(post("/calculadora/observabilidade/regime-geral").header(TokenInterno.HEADER, TokenInterno.VALOR)
                 .contentType(APPLICATION_JSON)
                 .content(jsonContent))
         		.andExpect(status().is(UNPROCESSABLE_ENTITY.value()))

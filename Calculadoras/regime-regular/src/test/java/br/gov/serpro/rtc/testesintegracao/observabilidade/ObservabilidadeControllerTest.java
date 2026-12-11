@@ -1,5 +1,7 @@
 package br.gov.serpro.rtc.testesintegracao.observabilidade;
 
+import br.gov.serpro.rtc.testesintegracao.TokenInterno;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -34,7 +36,7 @@ class ObservabilidadeControllerTest {
     void deveProcessarOperacaoComObservabilidadeViaEndpoint() throws Exception {
         final String json = StreamUtils.copyToString(entradaJson.getInputStream(), StandardCharsets.UTF_8);
 
-        mockMvc.perform(post("/calculadora/observabilidade/regime-geral")
+        mockMvc.perform(post("/calculadora/observabilidade/regime-geral").header(TokenInterno.HEADER, TokenInterno.VALOR)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
             .andExpect(status().isOk())
@@ -58,5 +60,24 @@ class ObservabilidadeControllerTest {
             // CST que exige o grupo IBS/CBS): o calculo passa a ser uma simulacao.
             .andExpect(jsonPath("$.objetos[5].nObj").value(6))
             .andExpect(jsonPath("$.objetos[5].estadoItem").value("CALCULO_SIMULADO"));
+    }
+
+    @Test
+    void deveRecusarRequisicaoSemTokenInterno() throws Exception {
+        mockMvc.perform(post("/calculadora/observabilidade/regime-geral")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.error").value("unauthorized"));
+    }
+
+    @Test
+    void deveRecusarRequisicaoComTokenInternoInvalido() throws Exception {
+        mockMvc.perform(post("/calculadora/observabilidade/regime-geral")
+                .header(TokenInterno.HEADER, "token-errado")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.error").value("unauthorized"));
     }
 }

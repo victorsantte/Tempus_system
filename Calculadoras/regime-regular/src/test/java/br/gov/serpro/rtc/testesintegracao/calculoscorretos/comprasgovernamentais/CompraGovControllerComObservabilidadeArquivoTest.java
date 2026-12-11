@@ -1,5 +1,7 @@
 package br.gov.serpro.rtc.testesintegracao.calculoscorretos.comprasgovernamentais;
 
+import br.gov.serpro.rtc.testesintegracao.TokenInterno;
+
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -38,7 +40,7 @@ class CompraGovControllerComObservabilidadeArquivoTest {
         final var jsonRequest = getContentFrom(input);
         final var jsonResponse = getContentFrom(output);
 
-        mockMvc.perform(post(ENDPOINT)
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR)
                 .contentType(APPLICATION_JSON)
                 .content(jsonRequest))
             .andExpect(status().isOk())
@@ -50,7 +52,7 @@ class CompraGovControllerComObservabilidadeArquivoTest {
     void deveFalharComValoresInvalidos(String input) throws Exception {
         final var jsonRequest = getContentFrom(input);
 
-        mockMvc.perform(post(ENDPOINT)
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR)
                 .contentType(APPLICATION_JSON)
                 .content(jsonRequest))
             .andExpect(status().is4xxClientError());

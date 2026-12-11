@@ -3,6 +3,8 @@
 */
 package br.gov.serpro.rtc.testesintegracao.tpdoc;
 
+import br.gov.serpro.rtc.testesintegracao.TokenInterno;
+
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -107,7 +109,7 @@ class Teste_tpdoc_5_TpDocInvalido {
     void teste_controllerObservabilidade_tpDocInexistente() throws Exception {
         operacao.setTpDoc(99);
         final String jsonContent = objectMapper.writeValueAsString(operacao);
-        mockMvc.perform(post("/calculadora/observabilidade/regime-geral")
+        mockMvc.perform(post("/calculadora/observabilidade/regime-geral").header(TokenInterno.HEADER, TokenInterno.VALOR)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(jsonContent))
                 .andExpect(status().is4xxClientError())

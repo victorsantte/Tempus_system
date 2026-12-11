@@ -3,6 +3,8 @@
  */
 package br.gov.serpro.rtc.testesintegracao.calculadora;
 
+import br.gov.serpro.rtc.testesintegracao.TokenInterno;
+
 import static br.gov.serpro.rtc.domain.model.enumeration.EstadoItemEnum.CALCULADO;
 import static br.gov.serpro.rtc.domain.model.enumeration.EstadoItemEnum.INCONSISTENCIA_ENTRADA;
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -106,7 +108,7 @@ class TesteCalculadoraNcmZero {
         var jsonContent = prepararOperacao(tpDoc, ncm);
 
         // Assert
-        ResultActions perform = mockMvc.perform(post("/calculadora/observabilidade/regime-geral")
+        ResultActions perform = mockMvc.perform(post("/calculadora/observabilidade/regime-geral").header(TokenInterno.HEADER, TokenInterno.VALOR)
         		.contentType(APPLICATION_JSON)
         		.content(jsonContent));
         perform.andExpect(status().is(statusEsperado.value()));

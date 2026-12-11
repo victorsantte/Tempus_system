@@ -1,5 +1,7 @@
 package br.gov.serpro.rtc.testesintegracao.observabilidade;
 
+import br.gov.serpro.rtc.testesintegracao.TokenInterno;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -36,7 +38,7 @@ class ObservabilidadeErroGlobalControllerTest {
     void deveRetornar4xxQuandoErroGlobalViaEndpoint() throws Exception {
         final String json = StreamUtils.copyToString(entrada1Json.getInputStream(), StandardCharsets.UTF_8);
 
-        mockMvc.perform(post("/calculadora/observabilidade/regime-geral")
+        mockMvc.perform(post("/calculadora/observabilidade/regime-geral").header(TokenInterno.HEADER, TokenInterno.VALOR)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
             .andExpect(status().is4xxClientError());
@@ -46,7 +48,7 @@ class ObservabilidadeErroGlobalControllerTest {
     void deveRetornar4xxQuandoErro422ViaEndpoint() throws Exception {
         final String json = StreamUtils.copyToString(entrada2Json.getInputStream(), StandardCharsets.UTF_8);
 
-        mockMvc.perform(post("/calculadora/observabilidade/regime-geral")
+        mockMvc.perform(post("/calculadora/observabilidade/regime-geral").header(TokenInterno.HEADER, TokenInterno.VALOR)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
             .andExpect(status().is4xxClientError());
