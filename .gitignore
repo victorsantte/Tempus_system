@@ -11,6 +11,8 @@ node_modules/
 Frontend/build/
 Frontend/.cache/
 **/build/
+Calculadoras/*/target/
+Calculadoras/*/calculadora/
 
 # ── Prisma ────────────────────────────────────────────────
 Backend/prisma/migrations/*.sql.tmp
