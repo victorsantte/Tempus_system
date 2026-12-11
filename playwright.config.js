@@ -14,7 +14,7 @@ if (fs.existsSync(localBrowsers)) {
 }
 
 module.exports = {
-  testDir: './e2e',
+  testDir: './testes',
   use: {
     baseURL: 'http://localhost:3002',
     trace: 'retain-on-failure',
