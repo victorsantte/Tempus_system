@@ -1,4 +1,5 @@
 # Perfil "offline": execução local via run-offline.sh — portas 8082 (HTTP) e 9103 (métricas).
+# A porta HTTP pode ser sobrescrita pela variável de ambiente PORT.
 # ATENÇÃO: este arquivo é cópia do application.yml (configuração base da nuvem);
 # replicar aqui qualquer mudança feita lá (e vice-versa).
 # Nota: arquivos específicos de perfil não podem conter a chave spring.profiles.active.
@@ -76,7 +77,7 @@ logging:
           rtc: INFO
 
 server:
-  port: 8082
+  port: ${PORT:8082}
   servlet:
     context-path: /api
   tomcat:

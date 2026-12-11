@@ -60,7 +60,8 @@ logging:
 server:
   # Porta 0 = aleatória: os testes usam MockMvc (não abrem porta), mas se algum teste
   # futuro subir servidor real, nunca disputa porta com os backends locais (8080/8082).
-  port: 0
+  # PORT sobrescreve o padrão quando for preciso apontar uma porta fixa.
+  port: ${PORT:0}
   servlet:
     context-path: /api
   tomcat:
