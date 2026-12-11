@@ -152,7 +152,11 @@ router.post('/calcular', async (req, res) => {
     try {
       upstream = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'X-Internal-Token': process.env.CALCULADORA_INTERNAL_TOKEN,
+        },
         body: JSON.stringify(payload),
         signal: AbortSignal.timeout(10000),
       });
