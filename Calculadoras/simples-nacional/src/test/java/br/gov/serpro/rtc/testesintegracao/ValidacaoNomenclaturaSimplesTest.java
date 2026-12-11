@@ -29,7 +29,8 @@ class ValidacaoNomenclaturaSimplesTest {
     @Autowired private MockMvc mockMvc;
 
     private JsonNode enviar(String rota, String corpo) throws Exception {
-        var resposta = mockMvc.perform(post(rota).contentType(MediaType.APPLICATION_JSON).content(corpo)).andReturn();
+        var resposta = mockMvc.perform(post(rota).header(TokenInterno.HEADER, TokenInterno.VALOR)
+                .contentType(MediaType.APPLICATION_JSON).content(corpo)).andReturn();
         assertEquals(200, resposta.getResponse().getStatus(), resposta.getResponse().getContentAsString());
         return JSON.readTree(resposta.getResponse().getContentAsByteArray());
     }

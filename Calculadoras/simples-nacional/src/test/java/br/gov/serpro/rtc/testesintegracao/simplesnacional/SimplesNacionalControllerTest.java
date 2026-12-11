@@ -1,5 +1,7 @@
 package br.gov.serpro.rtc.testesintegracao.simplesnacional;
 
+import br.gov.serpro.rtc.testesintegracao.TokenInterno;
+
 import static org.hamcrest.Matchers.endsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -63,7 +65,7 @@ class SimplesNacionalControllerTest {
                 }
                 """;
 
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isOk())
 
             .andExpect(jsonPath("$.oper.data").value("2027-03-15"))
@@ -122,7 +124,7 @@ class SimplesNacionalControllerTest {
                 }
                 """;
 
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isOk())
 
             .andExpect(jsonPath("$.oper.data").value("2028-03-15"))
@@ -182,7 +184,7 @@ class SimplesNacionalControllerTest {
                 }
                 """;
 
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.oper.tpEnteGov").value("2"))
             .andExpect(jsonPath("$.objetos[0].estadoItem").value("CALCULADO"))
@@ -218,7 +220,7 @@ class SimplesNacionalControllerTest {
                 }
                 """;
 
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isUnprocessableEntity())
             .andExpect(jsonPath("$.errors[0].code").value("VSN-024"));
     }
@@ -247,7 +249,7 @@ class SimplesNacionalControllerTest {
                 }
                 """;
 
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.objetos[0].estadoItem").value("NAO_CALCULADO"))
             .andExpect(jsonPath("$.objetos[0].tribCalc.vRBSNitem").value("1000.00"))
@@ -294,7 +296,7 @@ class SimplesNacionalControllerTest {
                         }
                         """.formatted(tpDoc, cAtivSN);
 
-                mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+                mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.objetos[0].estadoItem").value("NAO_CALCULADO"))
                     .andExpect(jsonPath("$.objetos[0].tribCalc.vRBSNitem").value("1000.00"))
@@ -329,13 +331,13 @@ class SimplesNacionalControllerTest {
                 }
                 """;
 
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(operacaoNfse))
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(operacaoNfse))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.objetos[0].estadoItem").value("CALCULADO"))
             .andExpect(jsonPath("$.objetos[0].tribCalc.vIBSSN").value("12.50"))
             .andExpect(jsonPath("$.objetos[0].tribCalc.vCBSSN").value("27.50"));
 
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON)
                 .content(operacaoNfse.replace("\"tpDoc\": \"91\"", "\"tpDoc\": \"55\"")))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.objetos[0].estadoItem").value("NAO_CALCULADO"))
@@ -367,7 +369,7 @@ class SimplesNacionalControllerTest {
                     }
                     """.formatted(tpDoc);
 
-            mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+            mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.objetos[0].estadoItem").value("CALCULADO"))
                 .andExpect(jsonPath("$.objetos[0].tribCalc.vRBSNitem").value("0.00"))
@@ -403,7 +405,7 @@ class SimplesNacionalControllerTest {
                 }
                 """;
 
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.objetos[0].estadoItem").value("CALCULADO"))
             .andExpect(jsonPath("$.objetos[0].tribCalc.tpRBSN").value(1))
@@ -435,7 +437,7 @@ class SimplesNacionalControllerTest {
                 }
                 """;
 
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.objetos[0].estadoItem").value("CALCULADO"))
             .andExpect(jsonPath("$.objetos[0].tribCalc.vRBSNitem").value("0.00"))
@@ -486,7 +488,7 @@ class SimplesNacionalControllerTest {
                 }
                 """;
 
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.objetos[0].nObj").value(1))
             .andExpect(jsonPath("$.objetos[0].estadoItem").value("INCONSISTENCIA_ENTRADA"))
@@ -530,7 +532,7 @@ class SimplesNacionalControllerTest {
                 }
                 """;
 
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.objetos[0].nObj").value(1))
             .andExpect(jsonPath("$.objetos[0].estadoItem").value("NAO_IMPLEMENTADO"))
@@ -587,7 +589,7 @@ class SimplesNacionalControllerTest {
                 }
                 """;
 
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.objetos[0].estadoItem").value("NAO_IMPLEMENTADO"))
             .andExpect(jsonPath("$.objetos[0].erros.length()").value(1))
@@ -632,7 +634,7 @@ class SimplesNacionalControllerTest {
                 }
                 """;
 
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.objetos[0].estadoItem").value("CALCULADO"))
             .andExpect(jsonPath("$.objetos[0].erros").doesNotExist())
@@ -677,7 +679,7 @@ class SimplesNacionalControllerTest {
                 }
                 """;
 
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.objetos[0].estadoItem").value("NAO_IMPLEMENTADO"))
             .andExpect(jsonPath("$.objetos[0].erros[0].code").value("VSN-027"))
@@ -711,7 +713,7 @@ class SimplesNacionalControllerTest {
                 }
                 """;
 
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.objetos[0].estadoItem").value("INCONSISTENCIA_ENTRADA"))
             .andExpect(jsonPath("$.objetos[0].erros[0].code").value("VSN-021"));
@@ -742,7 +744,7 @@ class SimplesNacionalControllerTest {
                 }
                 """;
 
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isUnprocessableEntity())
             .andExpect(jsonPath("$.errors[0].code").value("VSN-019"));
     }
@@ -773,7 +775,7 @@ class SimplesNacionalControllerTest {
                     }
                     """.formatted(tpDoc);
 
-            mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+            mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.errors[0].code").value("VSN-015"));
         }
@@ -803,7 +805,7 @@ class SimplesNacionalControllerTest {
                     }
                     """.formatted(tpDoc);
 
-            mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+            mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.errors[0].code").value("VSN-015"))
                 .andExpect(jsonPath("$.errors[0].pointer").value("#/tpDoc"));
@@ -823,7 +825,7 @@ class SimplesNacionalControllerTest {
                 }
                 """;
 
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isUnprocessableEntity())
             .andExpect(jsonPath("$.errors[0].code").value("VSN-011"));
     }
@@ -855,7 +857,7 @@ class SimplesNacionalControllerTest {
                     }
                     """.formatted(data);
 
-            mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
+            mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON).content(json))
                     .andExpect(status().isUnprocessableEntity())
                     .andExpect(jsonPath("$.errors[0].code").value("VSN-015"))
                     .andExpect(jsonPath("$.errors[0].pointer").value("#/tpDoc"));
@@ -865,6 +867,7 @@ class SimplesNacionalControllerTest {
     @Test
     void deveConsultarCatalogoDeErros() throws Exception {
         mockMvc.perform(get(ENDPOINT + "/erros")
+                .header(TokenInterno.HEADER, TokenInterno.VALOR)
                 .param("codigo", "VSN-025"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.codigo").value("VSN-025"))
@@ -874,6 +877,7 @@ class SimplesNacionalControllerTest {
     @Test
     void deveConsultarErroDeParametrizacaoIndisponivel() throws Exception {
         mockMvc.perform(get(ENDPOINT + "/erros")
+                .header(TokenInterno.HEADER, TokenInterno.VALOR)
                 .param("codigo", "VSN-026"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.codigo").value("VSN-026"))
@@ -884,6 +888,7 @@ class SimplesNacionalControllerTest {
     @Test
     void deveConsultarErroDeClassificacaoNaoImplementada() throws Exception {
         mockMvc.perform(get(ENDPOINT + "/erros")
+                .header(TokenInterno.HEADER, TokenInterno.VALOR)
                 .param("codigo", "VSN-027"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.codigo").value("VSN-027"))
@@ -894,6 +899,7 @@ class SimplesNacionalControllerTest {
     @Test
     void deveRetornar404ParaCodigoDeErroDesconhecido() throws Exception {
         mockMvc.perform(get(ENDPOINT + "/erros")
+                .header(TokenInterno.HEADER, TokenInterno.VALOR)
                 .param("codigo", "VSN-008"))
             .andExpect(status().isNotFound());
     }
@@ -903,7 +909,7 @@ class SimplesNacionalControllerTest {
     @Test
     void aliquotaIntegralNaEntrada_eUsadaComTodasAsCasas_eApresentadaCom4() throws Exception {
         // 987.654,32 × 1,6839379378389463610262954% = 16.631,49 (com 1,6839 seria 16.631,11).
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON)
                 .content(operacao("2027-04-15", item(1, "987654.32", "0.00", "0.01867380622521988789135487",
                         "1.6839379378389463610262954"))))
             .andExpect(status().isOk())
@@ -919,7 +925,7 @@ class SimplesNacionalControllerTest {
         // Itens 1 e 2: 160,40 × 1,25% = 2,005 → 2,00 (HALF_EVEN) e 160,40 × 2,75% =
         // 4,411 → 4,41; totalItem = 2,00 + 4,41 = 6,41. Item 3: 100,01 → 1,25 e 2,75.
         // Os totais fecham com a soma dos itens exibidos (5,25, não 5,26).
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON)
                 .content(operacao("2027-04-15", item(1, "160.40", "0.00", "1.25", "2.75") + ","
                         + item(2, "160.40", "0.00", "1.25", "2.75") + "," + item(3, "100.01", "0.00", "1.25", "2.75"))))
             .andExpect(status().isOk())
@@ -936,7 +942,7 @@ class SimplesNacionalControllerTest {
     void entradaForaDoFormato_eErroDeItem_semConverterNotacaoCientifica() throws Exception {
         // Notação científica com expoente gigante esgotaria a memória se fosse
         // convertida: a validação de formato a rejeita antes.
-        mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON)
                 .content(operacao("2027-04-15",
                         item(1, "1000.00", "0.00", "1.25", "1E+100000000") + ","
                                 + item(2, "1E+100000000", "0.00", "1.25", "2.75") + ","
@@ -979,5 +985,24 @@ class SimplesNacionalControllerTest {
                 { "numero": %d, "cAtivSN": "01", "cClassTrib": "000001", "baseCalculo": "%s",
                   "valorImpostoSeletivo": "%s", "pIBSSN": "%s", "pCBSSN": "%s" }
                 """.formatted(numero, base, vIs, pIbs, pCbs);
+    }
+
+    @Test
+    void deveRecusarRequisicaoSemTokenInterno() throws Exception {
+        mockMvc.perform(post(ENDPOINT)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.error").value("unauthorized"));
+    }
+
+    @Test
+    void deveRecusarRequisicaoComTokenInternoInvalido() throws Exception {
+        mockMvc.perform(post(ENDPOINT)
+                .header(TokenInterno.HEADER, "token-errado")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.error").value("unauthorized"));
     }
 }

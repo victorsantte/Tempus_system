@@ -1,5 +1,7 @@
 package br.gov.serpro.rtc.testesintegracao.simplesnacional;
 
+import br.gov.serpro.rtc.testesintegracao.TokenInterno;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -151,7 +153,7 @@ class SimplesNacionalNaoAssistidoControllerTest {
     }
 
     private Resposta enviar(Map<String, Object> operacao) throws Exception {
-        MvcResult resultado = mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON)
+        MvcResult resultado = mockMvc.perform(post(ENDPOINT).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON)
                 .content(JSON.writeValueAsString(operacao))).andReturn();
         return new Resposta(resultado.getResponse().getStatus(),
                 JSON.readTree(resultado.getResponse().getContentAsByteArray()));
@@ -715,6 +717,7 @@ class SimplesNacionalNaoAssistidoControllerTest {
         for (int numero = 30; numero <= 40; numero++) {
             String codigo = "VSN-0" + numero;
             MvcResult resultado = mockMvc.perform(get("/calculadora/observabilidade/simples-nacional/erros")
+                    .header(TokenInterno.HEADER, TokenInterno.VALOR)
                     .param("codigo", codigo)).andReturn();
             assertEquals(200, resultado.getResponse().getStatus(), codigo);
             JsonNode corpo = JSON.readTree(resultado.getResponse().getContentAsByteArray());

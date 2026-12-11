@@ -1,5 +1,7 @@
 package br.gov.serpro.rtc.testesintegracao.simplesnacional;
 
+import br.gov.serpro.rtc.testesintegracao.TokenInterno;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -110,7 +112,7 @@ class MotivoEstadoSimplesControllerTest {
     }
 
     private JsonNode enviar(String endpoint, Map<String, Object> operacao, int statusEsperado) throws Exception {
-        MvcResult resultado = mockMvc.perform(post(endpoint).contentType(MediaType.APPLICATION_JSON)
+        MvcResult resultado = mockMvc.perform(post(endpoint).header(TokenInterno.HEADER, TokenInterno.VALOR).contentType(MediaType.APPLICATION_JSON)
                 .content(JSON.writeValueAsString(operacao))).andReturn();
         JsonNode corpo = JSON.readTree(resultado.getResponse().getContentAsByteArray());
         assertEquals(statusEsperado, resultado.getResponse().getStatus(), corpo::toString);

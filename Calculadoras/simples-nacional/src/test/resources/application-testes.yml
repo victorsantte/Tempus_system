@@ -158,3 +158,8 @@ management:
 
 versao:
   ambiente: testes
+
+# Token interno exigido no header X-Internal-Token das rotas de calculo
+# (TokenInternoFilter). Em producao o valor vem da variavel de ambiente
+# CALCULADORA_INTERNAL_TOKEN configurada no Render.
+CALCULADORA_INTERNAL_TOKEN: token-interno-de-testes

@@ -1,5 +1,7 @@
 package br.gov.serpro.rtc.testesintegracao.atividadesimples;
 
+import br.gov.serpro.rtc.testesintegracao.TokenInterno;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -570,7 +572,7 @@ class AtividadeSimplesControllerTest {
                     """.formatted(DATA_PADRAO, tpDoc, itens);
 
             String calculoJson = mockMvc
-                    .perform(post("/calculadora/observabilidade/simples-nacional")
+                    .perform(post("/calculadora/observabilidade/simples-nacional").header(TokenInterno.HEADER, TokenInterno.VALOR)
                             .contentType(MediaType.APPLICATION_JSON).content(operacao))
                     .andExpect(status().isOk())
                     .andReturn().getResponse().getContentAsString();
