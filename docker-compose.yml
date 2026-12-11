@@ -106,6 +106,11 @@ services:
   # não há dependência entre os dois serviços nem do serviço "db".
   calculadora-regime-regular:
     build: ./Calculadoras/regime-regular
+    # Shared secret exigido pelo TokenInternoFilter (header X-Internal-Token).
+    # Vem do .env da raiz por interpolação: não é versionado e o token nunca
+    # entra na imagem, só no ambiente do container.
+    environment:
+      CALCULADORA_INTERNAL_TOKEN: ${CALCULADORA_INTERNAL_TOKEN}
     container_name: tempus_calc_regime_regular
     ports:
       - "18080:8080"  # API (context-path /api) — 18080 no host para não conflitar com outra app local; dentro da rede Docker segue 8080
@@ -116,6 +121,10 @@ services:
 
   calculadora-simples-nacional:
     build: ./Calculadoras/simples-nacional
+    # Mesmo shared secret do TokenInternoFilter (header X-Internal-Token),
+    # interpolado do .env da raiz.
+    environment:
+      CALCULADORA_INTERNAL_TOKEN: ${CALCULADORA_INTERNAL_TOKEN}
     container_name: tempus_calc_simples_nacional
     ports:
       - "8082:8082"   # API (context-path /api)
