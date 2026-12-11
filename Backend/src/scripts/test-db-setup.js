@@ -19,7 +19,9 @@ if (!url) {
   process.exit(1);
 }
 
-const env = { ...process.env, DATABASE_URL: url };
+// O schema declara directUrl = env("DIRECT_URL") para o pooler do Supabase;
+// no banco de teste as duas conexões apontam para o mesmo Postgres descartável.
+const env = { ...process.env, DATABASE_URL: url, DIRECT_URL: url };
 
 console.log('[test-db-setup] prisma migrate deploy →', url.replace(/:[^:@/]+@/, ':***@'));
 
