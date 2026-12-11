@@ -1,5 +1,5 @@
 # ── Stage 1: deps ────────────────────────────────────────────────────────────
-FROM node:18-slim AS deps
+FROM node:24-slim AS deps
 
 RUN apt-get update -y && apt-get install -y openssl
 
@@ -14,7 +14,7 @@ COPY Backend/prisma ./prisma
 RUN npx prisma generate
 
 # ── Stage 2: runtime ─────────────────────────────────────────────────────────
-FROM node:18-slim AS runner
+FROM node:24-slim AS runner
 
 RUN apt-get update -y && apt-get install -y openssl
 
