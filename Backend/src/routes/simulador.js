@@ -158,7 +158,7 @@ router.post('/calcular', async (req, res) => {
           'X-Internal-Token': process.env.CALCULADORA_INTERNAL_TOKEN,
         },
         body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(50000),
       });
     } catch (err) {
       if (
