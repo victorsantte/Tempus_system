@@ -178,8 +178,6 @@ cache:
       maximumSize: 1000
 
 management:
-  server:
-    port: 9103
   endpoints:
     web:
       exposure:

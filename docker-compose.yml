@@ -128,7 +128,6 @@ services:
     container_name: tempus_calc_simples_nacional
     ports:
       - "8082:8082"   # API (context-path /api)
-      - "9103:9103"   # actuator: /health, /metrics
     networks:
       - default
     restart: unless-stopped

@@ -127,7 +127,7 @@ O relatório de cobertura fica em `target/site/jacoco/index.html`.
 mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=offline"
 ```
 
-A API estará disponível em `http://localhost:8082/api`; as métricas ficam disponíveis em `http://localhost:9103/metrics`.
+A API estará disponível em `http://localhost:8082/api`; as métricas ficam disponíveis em `http://localhost:8082/api/metrics`.
 
 ### 6. Gerar o JAR e Executar com java -jar (perfil offline)
 

@@ -43,14 +43,14 @@ COPY --from=build --chown=app:app /build/calculadora ./calculadora
 
 USER app
 
-# 8082 = API (context-path /api) | 9103 = actuator (/health, /metrics)
-EXPOSE 8082 9103
+# 8082 = API (context-path /api)
+EXPOSE 8082
 
 # Perfil lido do banco SQLite embarcado (application-offline.yml)
 ENV SPRING_PROFILES_ACTIVE=offline
 
 # Healthcheck no porto de gestão sem depender de curl na imagem
 HEALTHCHECK --interval=30s --timeout=3s --start-period=90s --retries=3 \
-    CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9103"]
+    CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/${PORT:-8082}"]
 
 ENTRYPOINT ["java", "-jar", "app.jar"]
