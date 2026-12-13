@@ -1,50 +1,329 @@
-/* ── Login page ─────────────────────────────────────────────────────────────── */
-/* The illustrated panel styles live in components/shared/PainelIlustrado.css */
-
-/* Login input — thin border, no ring, subtle focus darkening */
-.login-input {
-  width: 100%;
-  padding: 11px 14px;
-  font-size: 14px;
-  color: #1a1a1a;
-  @apply bg-brand-surface;
-  @apply border border-brand-border;
-  border-radius: 6px;
-  outline: none;
-  transition: border-color 0.15s;
-  letter-spacing: 0.01em;
+.tempus-login-page {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
 }
-.login-input::placeholder {
-  color: #BDB8B3;
+.tempus-login-screen {
+  background: white;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 48% 52%;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.tempus-login-visual {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  padding: clamp(32px, 5vh, 68px) clamp(32px, 4vw, 88px);
+  background:
+    radial-gradient(ellipse 70% 62% at 74% 75%, #c8c9b9, transparent 85%),
+    radial-gradient(ellipse 65% 58% at 22% 80%, #ded1bd, transparent 90%),
+    radial-gradient(ellipse 75% 70% at 94% 5%, #f7f4ef, transparent 90%),
+    linear-gradient(155deg, #f5f0e9 10%, #ede6db 51%, #d9d2c6);
+}
+.tempus-login-visual:before {
+  position: absolute;
+  content: '';
+  inset: -15%;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 32% 43% at 59% 61%, #aebcae80, transparent 85%),
+    radial-gradient(ellipse 33% 48% at 74% 87%, #f6eee0d9, transparent 85%),
+    radial-gradient(ellipse 29% 34% at 30% 62%, #dbccb4a0, transparent 90%);
+  filter: blur(34px);
+}
+.tempus-login-scene {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+  margin: 0 -18px;
+  pointer-events: none;
+  user-select: none;
+  font-size: clamp(10px, min(0.8vw, 1.25vh), 14px);
+  line-height: 1.2;
+}
+.tempus-login-scene > div {
+  max-width: clamp(340px, min(36vw, 54vh), 620px);
+}
+.tempus-login-glass {
+  position: absolute;
+  background: linear-gradient(135deg, #fffc, #faf8f580);
+  border: 1px solid #fffffff2;
+  box-shadow:
+    0 18px 35px -12px #3f392d2b,
+    0 3px 10px #3f392d06,
+    inset 0 1px 2px #fff7;
+  backdrop-filter: blur(20px);
+}
+@supports not (backdrop-filter: blur(20px)) {
+  .tempus-login-glass {
+    background: #faf8f5eb;
+  }
+}
+.tempus-login-chart {
+  width: 58%;
+  height: 50%;
+  left: 7%;
+  top: 25%;
+  border-radius: 1.5em;
+  transform: rotate(-10deg);
+  padding: 5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.tempus-login-chart span.font-serif {
+  font-size: 3.2em;
+}
+.tempus-login-donut {
+  width: 37%;
+  aspect-ratio: 1;
+  right: 4%;
+  top: 38%;
+  border-radius: 1.7em;
+  transform: rotate(10deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.9em;
+  color: #656760;
+}
+.tempus-login-pill {
+  display: flex;
+  gap: 0.8em;
+  white-space: nowrap;
+  align-items: center;
+  padding: 0.8em 1.18em;
+  border-radius: 1em;
+  font-size: 1.1em;
+  color: #3d423d;
+  font-weight: 500;
+}
+.tempus-login-pill span {
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.tempus-login-pitch h2 {
+  font-size: clamp(30px, 3.4vw, 47px);
+  line-height: 1.09;
+  letter-spacing: -0.04em;
+  color: #24251f;
+  text-wrap: balance;
+  max-width: 455px;
+}
+.tempus-login-pitch h2 span:last-child {
+  display: none;
+}
+.tempus-login-pitch [aria-live] {
+  min-height: 145px;
+}
+.tempus-login-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 55px clamp(34px, 6.5vw, 105px);
+}
+.tempus-login-right h1 {
+  font-size: 38px;
+  line-height: 1.15;
+}
+.tempus-login-right label {
+  display: block;
+  font-weight: 500;
+  font-size: 13px;
+  margin-bottom: 9px;
+  color: #242421;
+}
+.tempus-login-field {
+  @apply bg-brand-surface border border-brand-border;
+  display: flex;
+  align-items: center;
+  border-radius: 7px;
+  transition: 0.18s;
+}
+.tempus-login-field:hover {
+  border-color: #bbb7b0;
+}
+.tempus-login-field:focus-within {
+  background: white;
+  border-color: #777a73;
+  box-shadow: 0 0 0 3px #1111100b;
+}
+.tempus-login-field input {
+  height: 46px;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.tempus-login-field input::placeholder {
+  color: #85817c;
   font-size: 13px;
 }
-.login-input:focus {
-  border-color: #888480;
-  background: #FFFFFF;
+.tempus-login-page :disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
-.login-input:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* Primary login button */
-.login-btn {
+.tempus-login-submit {
   width: 100%;
-  padding: 13px 0;
-  @apply bg-brand-ink;
-  color: #FFFFFF;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background 0.15s;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  color: white;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow:
+    0 7px 15px -6px #11111040,
+    0 1px 2px #1111100c;
+  transition: 0.2s;
 }
-.login-btn:hover:not(:disabled) {
-  background: #2A2A28;
+.tempus-login-submit:hover:enabled {
+  background: #2a2a27;
+  transform: translateY(-1px);
 }
-.login-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+.tempus-login-submit:active:enabled {
+  transform: none;
+}
+.tempus-login-submit svg {
+  transition: 0.2s;
+}
+.tempus-login-submit:hover:enabled svg {
+  transform: translateX(3px);
+}
+.tempus-login-page :is(button, a):focus-visible {
+  outline: 2px solid #777a73;
+  outline-offset: 3px;
+}
+@media (max-width: 950px) {
+  .tempus-login-visual {
+    padding: 30px 25px;
+  }
+  .tempus-login-right {
+    padding: 44px 32px;
+  }
+  .tempus-login-right h1 {
+    font-size: 34px;
+  }
+  .tempus-login-scene {
+    font-size: 9px;
+  }
+}
+@media (min-width: 769px) and (max-height: 760px) {
+  .tempus-login-visual {
+    padding-block: 28px;
+  }
+  .tempus-login-scene {
+    min-height: 260px;
+  }
+  .tempus-login-right {
+    padding-block: 38px;
+  }
+  .tempus-login-pitch h2 {
+    font-size: clamp(30px, 3vw, 40px);
+  }
+  .tempus-login-pitch [aria-live] {
+    min-height: 120px;
+  }
+}
+@media (max-width: 768px) {
+  .tempus-login-screen {
+    grid-template-columns: 100%;
+    grid-template-rows: auto 1fr;
+  }
+  .tempus-login-visual {
+    height: 210px;
+    padding: 24px 20px;
+  }
+  .tempus-login-scene {
+    position: absolute;
+    right: 0;
+    top: 22px;
+    margin: 0;
+    width: min(52%, 184px);
+    height: 170px;
+    min-height: 0;
+    font-size: clamp(5px, 1.5vw, 6px);
+  }
+  .tempus-login-scene svg[width] {
+    width: 1.4em;
+    height: 1.4em;
+  }
+  .tempus-login-chart span.font-serif {
+    font-size: 2.6em;
+  }
+  .tempus-login-pitch {
+    width: 48%;
+  }
+  .tempus-login-pitch h2 {
+    font-size: 23px;
+    max-width: 165px;
+  }
+  .tempus-login-pitch [aria-live] {
+    min-height: 0;
+  }
+  .tempus-login-pitch p,
+  .tempus-login-pitch [role='group'],
+  .tempus-login-pitch h2 span:first-child {
+    display: none;
+  }
+  .tempus-login-pitch h2 span:last-child {
+    display: inline;
+  }
+  .tempus-login-right {
+    padding: 35px 20px 30px;
+  }
+  .tempus-login-right h1 {
+    font-size: 32px;
+  }
+  .tempus-login-right header p {
+    font-size: 13px;
+    margin-bottom: 27px;
+  }
+  .tempus-login-field input {
+    font-size: 16px;
+    height: 47px;
+  }
+}
+@media (max-width: 374px) {
+  .tempus-login-visual {
+    height: 190px;
+    padding: 20px 16px;
+  }
+  .tempus-login-scene {
+    top: 12px;
+    height: 155px;
+  }
+  .tempus-login-pitch h2 {
+    font-size: 21px;
+  }
+  .tempus-login-right {
+    padding: 30px 15px 25px;
+  }
+  .tempus-login-right h1 {
+    font-size: 29px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tempus-login-page * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .tempus-login-submit:hover:enabled,
+  .tempus-login-submit:hover:enabled svg {
+    transform: none;
+  }
 }
