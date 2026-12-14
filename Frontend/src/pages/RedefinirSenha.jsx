@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
-import PainelIlustrado from '../components/shared/PainelIlustrado';
+import AuthLayout, { Icon } from './AuthLayout';
 
 export default function RedefinirSenha() {
   const [email, setEmail] = useState('');
@@ -11,77 +11,85 @@ export default function RedefinirSenha() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     setErro('');
     try {
       await api.resetPassword(email);
       setEnviado(true);
     } catch (err) {
-      setErro(err.message);
+      setErro(
+        err?.message ||
+          'Não foi possível enviar as instruções. Tente novamente.',
+      );
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen flex">
-      {/* Esquerda: mesmo painel bento do login */}
-      <PainelIlustrado />
-
-      {/* Direita: formulário */}
-      <div className="w-full md:w-1/2 flex flex-col justify-center px-8 md:px-20 bg-white">
-        <h1
-          className="mb-6 text-gray-900 select-none"
-          style={{ fontFamily: 'Georgia, Cambria, serif', fontSize: '56px', fontWeight: 400, lineHeight: 1.1 }}
-        >
-          Tempus
-        </h1>
-
-        {enviado ? (
-          <div>
-            <h2 className="text-3xl font-serif mb-4 text-gray-900">Verifique seu email</h2>
-            <p className="text-sm text-gray-500 mb-8">
-              Se o email estiver cadastrado, você receberá as instruções para redefinir sua senha em breve.
-            </p>
-            <Link to="/login" className="text-sm text-gray-500 hover:text-gray-800 flex items-center gap-1">
-              ← Voltar ao login
-            </Link>
+    <AuthLayout
+      title={enviado ? 'Verifique seu e-mail' : 'Redefinir senha'}
+      description={
+        enviado
+          ? 'Se o e-mail estiver cadastrado, você receberá as instruções para redefinir sua senha em breve.'
+          : 'Informe o e-mail da sua conta para receber as instruções de redefinição de senha.'
+      }
+    >
+      {!enviado && (
+        <form onSubmit={handleSubmit} aria-busy={loading}>
+          <label htmlFor="email">E-mail</label>
+          <div className="tempus-login-field mb-[22px]">
+            <input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="seu@email.com"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              disabled={loading}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </div>
-        ) : (
-          <>
-            <h2 className="text-3xl font-serif mb-2 text-gray-900">Redefinir Senha</h2>
-            <p className="text-sm text-gray-500 mb-8">Insira o email para o qual deseja redefinir sua senha</p>
-
-            <form onSubmit={handleSubmit} className="w-full max-w-sm">
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
-                E-MAIL
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="contador@email.com"
-                required
-                className="w-full px-0 py-2 border-b border-gray-300 bg-transparent text-sm focus:outline-none focus:border-black transition mb-8"
-              />
-
-              {erro && <p className="text-xs text-red-500 mb-4">{erro}</p>}
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-black text-white py-3 rounded text-sm font-semibold uppercase tracking-widest hover:bg-gray-800 transition disabled:opacity-60 mb-6"
-              >
-                {loading ? 'Enviando...' : 'REDEFINIR SENHA'}
-              </button>
-
-              <Link to="/login" className="text-sm text-gray-600 hover:text-gray-800 flex items-center gap-1">
-                ← Voltar ao login
-              </Link>
-            </form>
-          </>
-        )}
-      </div>
-    </div>
+          <div aria-live="polite" aria-atomic="true">
+            {erro && (
+              <p className="bg-status-atrasada/10 border border-status-atrasada/25 text-[#8e4545] rounded-lg p-3 text-[13px] break-words mb-4">
+                {erro}
+              </p>
+            )}
+          </div>
+          <button
+            className="tempus-login-submit bg-brand-ink"
+            type="submit"
+            disabled={loading}
+          >
+            {loading ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="w-4 h-4 border-2 rounded-full border-white/30 border-t-white animate-spin"
+                />
+                Enviando…
+              </>
+            ) : (
+              <>
+                Enviar instruções
+                <Icon size={17} path="M4 12h16M14 6l6 6-6 6" />
+              </>
+            )}
+          </button>
+        </form>
+      )}
+      <Link
+        className="flex items-center justify-center gap-2 mt-6 text-sm text-[#666762] hover:text-brand-ink hover:underline underline-offset-4"
+        to="/login"
+      >
+        <Icon size={16} path="M20 12H4M10 6l-6 6 6 6" />
+        Voltar ao login
+      </Link>
+    </AuthLayout>
   );
 }
