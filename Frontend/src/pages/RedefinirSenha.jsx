@@ -29,6 +29,7 @@ export default function RedefinirSenha() {
 
   return (
     <AuthLayout
+      recovery
       title={enviado ? 'Verifique seu e-mail' : 'Redefinir senha'}
       description={
         enviado
