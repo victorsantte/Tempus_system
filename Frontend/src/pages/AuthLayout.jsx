@@ -150,10 +150,125 @@ function FloatingIndicators() {
   );
 }
 
-function LoginVisualPanel() {
+function RecoveryIllustration() {
+  const paper = useId();
+  return (
+    <div className="tempus-login-scene" aria-hidden="true">
+      <div className="relative w-full aspect-[1.3]">
+        <svg
+          viewBox="0 0 440 338"
+          className="w-full drop-shadow-xl"
+          fill="none"
+        >
+          <defs>
+            <linearGradient id={paper} x2="0.4" y2="1">
+              <stop stopColor="#fff" />
+              <stop offset="1" stopColor="#eeeae1" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M32 213C-4 106 149 76 242 85S422 76 397 36M362 218Q413 216 407 159"
+            stroke="#757f74"
+            strokeDasharray="4 6"
+            strokeLinecap="round"
+          />
+          <g transform="rotate(-8 212 172)" strokeLinejoin="round">
+            <path
+              d="M86 149L197 58Q211 46 225 58L336 149V275H86Z"
+              fill="#96ae9f"
+              stroke="#eff3ee"
+              strokeWidth="2"
+            />
+            <rect
+              x="111"
+              y="96"
+              width="200"
+              height="160"
+              rx="10"
+              fill={'url(#' + paper + ')'}
+              stroke="white"
+            />
+            <text
+              x="211"
+              y="139"
+              textAnchor="middle"
+              fill="#343a34"
+              fontFamily="Georgia,serif"
+              fontSize="22"
+              letterSpacing="-1"
+            >
+              Tempus
+            </text>
+            <path
+              d="M151 159H271M169 172H253"
+              stroke="#d7d6cd"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M86 149L211 233L336 149V270Q336 282 324 282H98Q86 282 86 270Z"
+              fill="#c4d4c9"
+              stroke="#edf4ec"
+              strokeWidth="2"
+            />
+            <path
+              d="M88 277L198 201Q211 192 224 201L334 277Q331 283 323 283H98Q91 283 88 277Z"
+              fill="#dae4db"
+              stroke="#f4f6f2"
+              strokeWidth="2"
+            />
+          </g>
+          <g transform="translate(329 105) rotate(15)">
+            <rect
+              x="-47"
+              y="-47"
+              width="94"
+              height="94"
+              rx="23"
+              fill="#faf8f5"
+              fillOpacity=".94"
+              stroke="white"
+              strokeWidth="2"
+            />
+            <g
+              stroke="#527461"
+              strokeWidth="5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="10" cy="-10" r="14" />
+              <path d="M0 0L-22 22M-20 20l7 7M-12 12l5 5" />
+            </g>
+          </g>
+          <g transform="translate(93 244) rotate(-14)">
+            <rect
+              x="-49"
+              y="-21"
+              width="98"
+              height="42"
+              rx="13"
+              fill="#faf8f5"
+              stroke="white"
+            />
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <circle key={i} cx={i * 12 - 30} cy="0" r="3" fill="#6b87a8" />
+            ))}
+          </g>
+        </svg>
+      </div>
+    </div>
+  );
+}
+function LoginVisualPanel({ recovery }) {
   const [slideAtivo, setSlideAtivo] = useState(0);
   const noise = useId();
-  const [categoria, titulo, mobile] = slides[slideAtivo];
+  const [categoria, titulo, mobile] = recovery
+    ? [
+        'Recuperação de senha',
+        'Recupere o acesso à sua conta.',
+        'Recupere seu acesso.',
+      ]
+    : slides[slideAtivo];
   return (
     <aside className="tempus-login-visual" aria-label="Apresentação do Tempus">
       <svg
@@ -181,7 +296,7 @@ function LoginVisualPanel() {
       <div className="font-serif text-4xl tracking-tighter leading-none max-[769px]:text-3xl">
         Tempus
       </div>
-      <FloatingIndicators />
+      {recovery ? <RecoveryIllustration /> : <FloatingIndicators />}
       <div className="tempus-login-pitch">
         <div aria-live="polite" aria-atomic="true">
           <p className="text-[11px] mb-3 text-[#606058]">{categoria}</p>
@@ -190,40 +305,47 @@ function LoginVisualPanel() {
             <span>{mobile}</span>
           </h2>
         </div>
-        <div
-          role="group"
-          aria-label="Conteúdo institucional"
-          className="flex mt-4 -ml-1"
-        >
-          {slides.map(([nome], i) => (
-            <button
-              key={nome}
-              type="button"
-              aria-label={nome}
-              aria-pressed={i === slideAtivo}
-              onClick={() => setSlideAtivo(i)}
-              className="grid place-items-center min-w-6 h-6 px-1"
-            >
-              <span
-                className={
-                  'h-[5px] rounded-full transition-all ' +
-                  (i === slideAtivo
-                    ? 'w-6 bg-[#33362e]'
-                    : 'w-[5px] bg-brand-ink/30')
-                }
-              />
-            </button>
-          ))}
-        </div>
+        {!recovery && (
+          <div
+            role="group"
+            aria-label="Conteúdo institucional"
+            className="flex mt-4 -ml-1"
+          >
+            {slides.map(([nome], i) => (
+              <button
+                key={nome}
+                type="button"
+                aria-label={nome}
+                aria-pressed={i === slideAtivo}
+                onClick={() => setSlideAtivo(i)}
+                className="grid place-items-center min-w-6 h-6 px-1"
+              >
+                <span
+                  className={
+                    'h-[5px] rounded-full transition-all ' +
+                    (i === slideAtivo
+                      ? 'w-6 bg-[#33362e]'
+                      : 'w-[5px] bg-brand-ink/30')
+                  }
+                />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </aside>
   );
 }
-export default function AuthLayout({ title, description, children }) {
+export default function AuthLayout({
+  title,
+  description,
+  recovery = false,
+  children,
+}) {
   return (
     <main className="tempus-login-page bg-brand-bg text-brand-ink">
       <div className="tempus-login-screen">
-        <LoginVisualPanel />
+        <LoginVisualPanel recovery={recovery} />
         <section className="tempus-login-right" aria-labelledby="login-title">
           <div className="w-full max-w-[360px]">
             <h1
