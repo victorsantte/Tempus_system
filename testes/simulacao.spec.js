@@ -44,18 +44,17 @@ test.describe('Simulação fiscal', () => {
     await expect(page).toHaveURL(/\/dashboard/);
     await page.goto('/calculadora');
 
-    // Cliente: a lista vem da API real; escolhe um de regime "Lucro Presumido".
-    // A datalist é preenchida depois da resposta da API, então espera a opção.
-    const opcaoLucroPresumido = page.locator('datalist option[value$="Lucro Presumido"]');
-    await expect(opcaoLucroPresumido.first()).toBeAttached();
-    const rotuloCliente = await opcaoLucroPresumido.first().getAttribute('value');
-
-    await page.locator('input[list]').first().fill(rotuloCliente);
-    // Há mais de um <select> na página; o do regime é o que tem as opções de regime.
-    await page
-      .locator('select')
-      .filter({ has: page.locator('option', { hasText: 'Lucro Presumido' }) })
-      .selectOption('Lucro Presumido');
+    const cliente = page.getByRole('combobox', { name: 'Cliente', exact: true });
+    const opcao = cliente.locator('option').filter({ hasText: /Lucro Presumido$/ }).first();
+    await expect(opcao).toBeAttached();
+    const id = await opcao.getAttribute('value');
+    await cliente.selectOption(id);
+    const regime = page.getByRole('combobox', { name: 'Regime da simulação' });
+    await expect(regime).toHaveValue('Lucro Presumido');
+    await cliente.selectOption('');
+    await expect(regime).toBeDisabled();
+    await cliente.selectOption(id);
+    await expect(regime).toHaveValue('Lucro Presumido');
 
     // Raiz da NFe
     await page.locator('input[placeholder="3550308"]').fill('3550308');

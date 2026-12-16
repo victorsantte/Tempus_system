@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '../services/api';
 import { FormField, Input, Select } from '../components/shared/FormField';
 import Toast from '../components/shared/Toast';
@@ -503,7 +503,6 @@ function ItemSimplesNacional({ item, indice, podeRemover, atualizarItem, remover
 export default function Calculadora() {
   const [clientes, setClientes] = useState([]);
   const [idCliente, setIdCliente] = useState('');
-  const [textoCliente, setTextoCliente] = useState('');
   const [regimeEscolhido, setRegimeEscolhido] = useState('');
   const [salvarSimulacao, setSalvarSimulacao] = useState(true);
   const [reabertaDe, setReabertaDe] = useState(null);
@@ -557,12 +556,6 @@ export default function Calculadora() {
     }
   }, [idCliente, carregarHistorico]);
 
-  const clientesPorRotulo = useMemo(() => {
-    const mapa = new Map();
-    clientes.forEach((cliente) => mapa.set(rotuloCliente(cliente), cliente));
-    return mapa;
-  }, [clientes]);
-
   const limparFormularios = () => {
     regimeRegular.resetar();
     simplesNacional.resetar();
@@ -575,25 +568,8 @@ export default function Calculadora() {
     setIdCliente(valor);
     // Pré-seleciona o regime do cadastro; cliente sem regime começa vazio.
     setRegimeEscolhido(cliente?.regime_tributario || '');
-    setTextoCliente(cliente ? rotuloCliente(cliente) : '');
     limparFormularios();
   };
-
-  const selecionarClienteTexto = (texto) => {
-    const cliente = clientesPorRotulo.get(texto);
-    if (cliente) {
-      selecionarCliente(String(cliente.id));
-    } else {
-      setTextoCliente(texto);
-      setIdCliente('');
-      setRegimeEscolhido('');
-      setResultado(null);
-    }
-  };
-
-  // Devolve o cliente real só quando o texto digitado é idêntico a uma
-  // entrada do datalist; texto parcial, vazio ou livre não corresponde.
-  const clienteDoTexto = () => clientesPorRotulo.get(textoCliente);
 
   const escolherRegime = (regime) => {
     setRegimeEscolhido(regime);
@@ -602,7 +578,7 @@ export default function Calculadora() {
   };
 
   const validarFormulario = (listaItens, ehSimples) => {
-    if (!clienteDoTexto()) {
+    if (!idCliente) {
       showToast('Selecione um cliente.', 'error');
       return false;
     }
@@ -640,7 +616,7 @@ export default function Calculadora() {
     const formulario = ehSimples ? simplesNacional : regimeRegular;
     if (!validarFormulario(formulario.itens, ehSimples)) return;
 
-    const id = String(clienteDoTexto().id);
+    const id = idCliente;
     setCalculando(true);
     setResultado(null);
     try {
@@ -702,22 +678,21 @@ export default function Calculadora() {
       <div className="bg-white rounded-xl shadow-sm p-5 mb-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
           <FormField label="Cliente" required>
-            <Input
-              list="opcoes-clientes"
-              value={textoCliente}
-              onChange={(e) => selecionarClienteTexto(e.target.value)}
-              placeholder={carregando ? 'Carregando clientes...' : 'Selecione um cliente'}
-              disabled={carregando}
-              autoComplete="off"
-            />
-            <datalist id="opcoes-clientes">
+            <Select
+              aria-label="Cliente"
+              value={idCliente}
+              onChange={(e) => selecionarCliente(e.target.value)}
+              disabled={carregando || calculando}
+            >
+              <option value="">{carregando ? 'Carregando clientes...' : 'Selecione um cliente…'}</option>
               {clientes.map((c) => (
-                <option key={c.id} value={rotuloCliente(c)} />
+                <option key={c.id} value={c.id}>{rotuloCliente(c)}</option>
               ))}
-            </datalist>
+            </Select>
           </FormField>
           <FormField label="Regime da simulação" required>
             <Select
+              aria-label="Regime da simulação"
               value={regimeEscolhido}
               onChange={(e) => escolherRegime(e.target.value)}
               disabled={!clienteSelecionado}
